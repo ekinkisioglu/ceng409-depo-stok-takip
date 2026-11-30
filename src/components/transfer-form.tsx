@@ -16,7 +16,7 @@ type FormAlanlari = {
 
 type Props = {
   urunKoduBaslangic?: string;
-  urunler: { code: string; name: string; category: string }[];
+  urunler: { code: string; name: string; category: string; unit: string }[];
   depolar: { code: string; name: string }[];
   konumlar: Konum[];
   stoklar: StokSatiri[];
@@ -60,7 +60,7 @@ export function TransferForm({
         const miktar = form.kaynak_depo
           ? stokHaritasi.get(`${u.code}|${form.kaynak_depo}`) ?? 0
           : null;
-        const stokMetni = miktar !== null ? ` (stokta: ${miktar})` : "";
+        const stokMetni = miktar !== null ? ` (stokta: ${miktar} ${u.unit})` : "";
         return { value: u.code, label: `${u.code} — ${u.name}${stokMetni}` };
       }),
     [urunler, stokHaritasi, form.kaynak_depo],
@@ -79,6 +79,10 @@ export function TransferForm({
   // bir reyonu olduğu için elle raf seçimine gerek kalmaz.
   const urunKategori = useMemo(
     () => urunler.find((u) => u.code === form.urun_kodu)?.category ?? null,
+    [urunler, form.urun_kodu],
+  );
+  const seciliUrunBirimi = useMemo(
+    () => urunler.find((u) => u.code === form.urun_kodu)?.unit ?? "",
     [urunler, form.urun_kodu],
   );
   const seciliUrunStok = useMemo(() => {
@@ -156,7 +160,7 @@ export function TransferForm({
         />
         {seciliUrunStok !== null ? (
           <span className="text-xs text-zinc-500">
-            Kaynak depoda mevcut stok: <b>{seciliUrunStok}</b>
+            Kaynak depoda mevcut stok: <b>{seciliUrunStok} {seciliUrunBirimi}</b>
           </span>
         ) : null}
       </label>
@@ -210,7 +214,7 @@ export function TransferForm({
         />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
-        Miktar
+        Miktar{seciliUrunBirimi ? ` (${seciliUrunBirimi})` : ""}
         <input
           type="number"
           min={0.01}

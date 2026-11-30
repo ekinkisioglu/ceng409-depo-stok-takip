@@ -6,7 +6,7 @@ export type Konum = {
   depo_kodu: string;
   category: string;
 };
-export type Urun = { code: string; name: string; category: string };
+export type Urun = { code: string; name: string; category: string; unit: string };
 export type StokSatiri = { urun_kodu: string; depo_kodu: string; miktar: number };
 
 export async function referansVerileriGetir() {
@@ -14,7 +14,7 @@ export async function referansVerileriGetir() {
 
   const [{ data: urunler }, { data: depolar }, { data: konumlarHam }, { data: stoklarHam }] =
     await Promise.all([
-      supabase.from("products").select("code, name, category").order("code"),
+      supabase.from("products").select("code, name, category, unit").order("code"),
       supabase.from("warehouses").select("code, name").order("code"),
       supabase
         .from("locations")
