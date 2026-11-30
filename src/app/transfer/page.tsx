@@ -21,7 +21,7 @@ type BekleyenTransfer = {
 export default async function TransferPage(props: PageProps<"/transfer">) {
   const { urun } = await props.searchParams;
   const supabase = await createClient();
-  const { urunler, depolar, konumlar } = await referansVerileriGetir();
+  const { urunler, depolar, konumlar, stoklar } = await referansVerileriGetir();
   const { depoKodlari: kendiDepoKodlari } = await kendiDepolarimGetir();
 
   const { data } = await supabase
@@ -42,6 +42,7 @@ export default async function TransferPage(props: PageProps<"/transfer">) {
         urunler={urunler}
         depolar={depolar}
         konumlar={konumlar}
+        stoklar={stoklar}
         kendiDepoKodlari={kendiDepoKodlari}
       />
 

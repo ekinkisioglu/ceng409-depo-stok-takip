@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ComboBox } from "@/components/combo-box";
 import { createClient } from "@/lib/supabase/client";
-import type { Konum } from "@/lib/referans-veri";
+import type { Konum, StokSatiri } from "@/lib/referans-veri";
 
 type FormAlanlari = {
   urun_kodu: string;
@@ -19,6 +19,7 @@ type Props = {
   urunler: { code: string; name: string; category: string }[];
   depolar: { code: string; name: string }[];
   konumlar: Konum[];
+  stoklar: StokSatiri[];
   kendiDepoKodlari: string[];
 };
 
@@ -27,6 +28,7 @@ export function TransferForm({
   urunler,
   depolar,
   konumlar,
+  stoklar,
   kendiDepoKodlari,
 }: Props) {
   const router = useRouter();
@@ -45,9 +47,23 @@ export function TransferForm({
   const [basari, setBasari] = useState<string | null>(null);
   const [yukleniyor, setYukleniyor] = useState(false);
 
+  // Kaynak depo bilindiğinde, kullanıcı ürünü seçerken o depodaki mevcut
+  // stok miktarını da görsün — ne kadar transfer edebileceğini önceden bilsin.
+  const stokHaritasi = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const s of stoklar) m.set(`${s.urun_kodu}|${s.depo_kodu}`, s.miktar);
+    return m;
+  }, [stoklar]);
   const urunSecenekleri = useMemo(
-    () => urunler.map((u) => ({ value: u.code, label: `${u.code} — ${u.name}` })),
-    [urunler],
+    () =>
+      urunler.map((u) => {
+        const miktar = form.kaynak_depo
+          ? stokHaritasi.get(`${u.code}|${form.kaynak_depo}`) ?? 0
+          : null;
+        const stokMetni = miktar !== null ? ` (stokta: ${miktar})` : "";
+        return { value: u.code, label: `${u.code} — ${u.name}${stokMetni}` };
+      }),
+    [urunler, stokHaritasi, form.kaynak_depo],
   );
   const depoSecenekleri = useMemo(
     () => depolar.map((d) => ({ value: d.code, label: `${d.code} — ${d.name}` })),
@@ -65,6 +81,11 @@ export function TransferForm({
     () => urunler.find((u) => u.code === form.urun_kodu)?.category ?? null,
     [urunler, form.urun_kodu],
   );
+  const seciliUrunStok = useMemo(() => {
+    if (!form.urun_kodu || !form.kaynak_depo) return null;
+    return stokHaritasi.get(`${form.urun_kodu}|${form.kaynak_depo}`) ?? 0;
+  }, [stokHaritasi, form.urun_kodu, form.kaynak_depo]);
+
   const uygunKaynakRaf = useMemo(() => {
     if (!urunKategori || !form.kaynak_depo) return null;
     return (
@@ -133,6 +154,11 @@ export function TransferForm({
           placeholder="P-1001"
           required
         />
+        {seciliUrunStok !== null ? (
+          <span className="text-xs text-zinc-500">
+            Kaynak depoda mevcut stok: <b>{seciliUrunStok}</b>
+          </span>
+        ) : null}
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Kaynak depo kodu
