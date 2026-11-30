@@ -82,8 +82,10 @@ export default function UrunEklePage() {
             required
             className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
           >
-            <option value="elyaf_iplik">Elyaf ve İplik</option>
-            <option value="kumas_kimyasal">Kumaş ve Kimyasal</option>
+            <option value="elyaf">Elyaf</option>
+            <option value="iplik">İplik</option>
+            <option value="kumas">Kumaş</option>
+            <option value="kimyasal">Boya ve Kimyasal</option>
             <option value="aksesuar">Aksesuar</option>
           </select>
         </label>
