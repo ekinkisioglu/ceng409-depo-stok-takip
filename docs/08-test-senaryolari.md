@@ -1,6 +1,6 @@
 # 8. Test ve Doğrulama
 
-> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 27 senaryo kayıt altına alınmıştır.
+> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 29 senaryo kayıt altına alınmıştır.
 >
 > **Not:** Aşağıdaki testlerde geçen ürün kodları (P-1001, P-1003, P-1004 vb.) geliştirme aşamasında kullanılan geçici/genel örnek kataloğa aittir. Proje daha sonra gerçekçilik için **tekstil hammadde deposu** temasına (21 ürün, `HM-001`–`HM-021` kodları) geçirilmiştir (bkz. `supabase/migrations/0009_tekstil_temasi.sql`). Test edilen **iş kuralları ve mekanizmalar** (yetersiz stok kontrolü, depo yetkisi, eşzamanlılık kilidi, idempotency, onay akışları) ürün kataloğundan bağımsızdır ve tema değişikliğinden sonra da aynı şekilde çalıştığı yeniden doğrulanmıştır (örn. `HM-001` ile stok girişi testi: 450→460).
 
@@ -33,6 +33,8 @@
 | T25 | Normal | Depo Sorumlusu, personele görev atıyor | Sorumlu → Kerem Aksoy'a "HM-007 için sayım yap" görevi | Görev oluşturulmalı, atanan kişi görmeli | Başarılı; Kerem Aksoy kendi görev listesinde gördü | ✅ |
 | T26 | Kötü durum (yetki) | İlgisiz personel, başkasının görevini tamamlamaya çalışıyor | Burak Çelik → Kerem Aksoy'un görevini tamamla | Reddedilir | "Bu görev üzerinde yetkiniz yok" ile reddedildi | ✅ |
 | T27 | Normal | Atanan personel, kendi görevini tamamlıyor | Kerem Aksoy → kendi görevini tamamla | Başarılı, durum "tamamlandı" olmalı | Başarılı | ✅ |
+| T28 | Normal (UX) | Tek depoya atanmış personel, depo alanının otomatik dolup kilitlenmesi | Kerem Aksoy (yalnızca DEPO-A) → `/transfer` ve `/stok-giris` sayfaları açılıyor | İlgili depo alanı (Transfer: Kaynak depo, Stok Girişi: Hedef depo) `readOnly` ve `DEPO-A` ile önceden dolu olmalı | Her iki sayfada da alan `readOnly` olarak render edildi, değer `DEPO-A` idi | ✅ |
+| T29 | Normal (yetki karşılaştırma) | Depo Sorumlusu için aynı alanların serbest kalması | Elif Karahan (Depo Sorumlusu) → `/transfer` sayfası açılıyor | Kaynak depo alanı serbest bir ComboBox olmalı, `readOnly` görünmemeli | Sayfada `readOnly` özniteliği hiç bulunmadı (serbest seçim) | ✅ |
 
 ## Notlar
 
