@@ -105,3 +105,11 @@
 - **AI çıktısı:** `stock_movements` tablosuna `idempotency_key` (uuid) kolonu ve `(user_id, idempotency_key)` üzerinde kısmi benzersiz indeks eklendi; `kayit_stok_hareketi` fonksiyonu bu anahtarı kontrol edip aynı anahtarla ikinci istekte yeni hareket oluşturmadan mevcut sonucu döndürecek şekilde güncellendi (eski 6 parametreli imza `drop function` ile kaldırılıp PostgREST belirsizliği önlendi). Stok Girişi/Çıkışı sayfaları, istemci tarafında bir kerelik anahtar üreten ve göndermeden önce "Lütfen kontrol edin" özet ekranı gösteren iki adımlı bir forma dönüştürüldü.
 - **Ekip kararı:** Kabul edildi.
 - **Doğrulama:** Aynı idempotency anahtarıyla art arda gönderilen iki istek test edildi — ikisi de aynı sonucu (5) döndürdü, `stock_movements` tablosunda yalnızca tek bir kayıt oluştu. Eski (anahtarsız) çağrı imzasının artık var olmadığı, yeni imzanın parametre ipucuyla doğru önerildiği doğrulandı. Onay ekranının canlı sitede (`/stok-cikis`) "Devam Et" butonuyla birlikte göründüğü teyit edildi.
+
+## Kayıt 14 — İkinci depo için ayrı personel hesabı (depo bazlı yetkinin simetrik gösterimi)
+
+- **Araç / amaç:** Claude — kullanıcı, depo bazlı yetki kısıtının her iki depo için de gerçekçi ve simetrik gösterilmesini istedi; her depoda gerçekte farklı sahada çalışan farklı kişiler olacağı gerekçesiyle.
+- **İstem özeti:** DEPO-B'ye atanmış ikinci bir Depo Personeli test hesabı oluşturulması istendi; önce bunun gerekli olup olmadığı (teknik olarak kısıt kodu zaten simetrik) tartışıldı, kullanıcı demo/rapor netliği için yine de eklemeye karar verdi.
+- **AI çıktısı:** Yeni test hesabı (Burak Çelik, depo.b.personel.ceng409@mailinator.com) oluşturuldu, profil kaydı ve DEPO-B ataması yapıldı. Ayrıca kullanıcı isteğiyle mevcut iki hesabın görünen adları da sentetik ama gerçekçi isimlere güncellendi (Kerem Aksoy, Elif Karahan).
+- **Ekip kararı:** Kabul edildi.
+- **Doğrulama:** Burak Çelik ile DEPO-A'da işlem denemesi "Bu depo için yetkiniz yok: DEPO-A" ile reddedildi; DEPO-B'de aynı işlem başarılı oldu (yeni miktar 19). Böylece kısıtın her iki yönde de (DEPO-A personeli DEPO-B'ye giremiyor, DEPO-B personeli DEPO-A'ya giremiyor) çalıştığı kanıtlandı (bkz. T22/T23).

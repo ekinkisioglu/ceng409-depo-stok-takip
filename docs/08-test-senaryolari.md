@@ -25,9 +25,12 @@
 | T19 | Normal (rol) | Depo Sorumlusu, Yönetim Paneli'ne erişim | Sorumlu oturumuyla `/yonetim` | Sayfa açılır, gerçek veriler gösterilir | HTTP 200, kritik stok/düzeltme/transfer sayıları doğru | ✅ |
 | T20 | Kötü durum (S3) | Aynı istek, aynı idempotency anahtarıyla iki kez gönderiliyor | P-1004 GIRIS 5 birim, aynı anahtarla 2 kez | İkinci istek yeni hareket oluşturmamalı, aynı sonucu döndürmeli | İki çağrı da "5" döndürdü (10 değil); `stock_movements`'ta tek kayıt oluştu | ✅ |
 | T21 | Normal (S6) | Stok çıkışı onay/özet ekranı | Form doldurulup "Devam Et" tıklanıyor | Göndermeden önce özet ekranı gösterilmeli | Canlı sitede "Lütfen kontrol edin" ekranı + Onayla/Vazgeç butonları doğrulandı | ✅ |
+| T22 | Kötü durum (S9, ters yön) | Depo Personeli (DEPO-B yetkili), DEPO-A'da işlem | İkinci personel hesabı (yalnızca DEPO-B atanmış) → DEPO-A'da giriş | Reddedilir | "Bu depo için yetkiniz yok: DEPO-A" ile reddedildi | ✅ |
+| T23 | Normal | Depo Personeli (DEPO-B yetkili), DEPO-B'de işlem | Aynı kullanıcı → DEPO-B'de giriş | İşlem başarılı | Başarılı, miktar güncellendi | ✅ |
 
 ## Notlar
 
+- **T22/T23**, depo bazlı yetki kısıtının (S9) tek yönlü değil **her iki depo için de simetrik** çalıştığını gösterir — her depoda ayrı bir personel hesabı (DEPO-A: Kerem Aksoy, DEPO-B: Burak Çelik) tanımlanarak test edilmiştir.
 - **T12**, Bölüm 10'da istenen "en az bir eşzamanlılık/çift işlem veya veri tutarlılığı senaryosu" gereksinimini karşılar; test, veritabanı fonksiyonundaki `for update` satır kilidine dayanır (bkz. `supabase/migrations/0003_islem.sql`).
 - AI tarafından üretilen tüm kritik kod (`kayit_stok_hareketi`, `baslat_transfer`, `teslim_al_transfer`, `iptal_transfer`, `kayit_sayim`, `karar_ver_duzeltme`) bu test setiyle doğrulanmıştır.
 - Gerçek telefon/tarayıcı testi: Canlı adres (`https://ceng409-depo-stok-takip.vercel.app`) ekip üyeleri tarafından kendi telefonlarından ayrıca denenmelidir — bu adım Claude tarafından otomatik doğrulanamaz (tarayıcı/cihaz erişimi yok), ekip tarafından teslimden önce yapılmalıdır.
