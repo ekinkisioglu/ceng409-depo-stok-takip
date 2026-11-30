@@ -9,7 +9,9 @@ import type { Konum, StokSatiri } from "@/lib/referans-veri";
 type FormAlanlari = {
   urun_kodu: string;
   kaynak_depo: string;
+  kaynak_raf: string;
   hedef_depo: string;
+  hedef_raf: string;
   miktar: string;
   not: string;
 };
@@ -38,7 +40,9 @@ export function TransferForm({
   const bosForm: FormAlanlari = {
     urun_kodu: urunKoduBaslangic,
     kaynak_depo: kendiDepoKodlari.length === 1 ? kendiDepoKodlari[0] : "",
+    kaynak_raf: "",
     hedef_depo: "",
+    hedef_raf: "",
     miktar: "",
     not: "",
   };
@@ -48,22 +52,33 @@ export function TransferForm({
   const [yukleniyor, setYukleniyor] = useState(false);
 
   // Kaynak depo bilindiğinde, kullanıcı ürünü seçerken o depodaki mevcut
-  // stok miktarını da görsün — ne kadar transfer edebileceğini önceden bilsin.
-  const stokHaritasi = useMemo(() => {
+  // stok miktarını da görsün — ne kadar transfer edebileceğini önceden bilsin
+  // (depodaki tüm raflardaki toplam, çünkü her reyonun 2 rafı var).
+  const stokHaritasiDepo = useMemo(() => {
     const m = new Map<string, number>();
-    for (const s of stoklar) m.set(`${s.urun_kodu}|${s.depo_kodu}`, s.miktar);
+    for (const s of stoklar) {
+      const anahtar = `${s.urun_kodu}|${s.depo_kodu}`;
+      m.set(anahtar, (m.get(anahtar) ?? 0) + s.miktar);
+    }
+    return m;
+  }, [stoklar]);
+  // Raf bazlı stok — hangi raf (A/B Blok) seçilirse seçilsin, backend tam
+  // olarak o rafın stoğuna bakar, bu yüzden raf seçerken net miktar lazım.
+  const stokHaritasiRaf = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const s of stoklar) m.set(`${s.urun_kodu}|${s.depo_kodu}|${s.raf_kodu}`, s.miktar);
     return m;
   }, [stoklar]);
   const urunSecenekleri = useMemo(
     () =>
       urunler.map((u) => {
         const miktar = form.kaynak_depo
-          ? stokHaritasi.get(`${u.code}|${form.kaynak_depo}`) ?? 0
+          ? stokHaritasiDepo.get(`${u.code}|${form.kaynak_depo}`) ?? 0
           : null;
         const stokMetni = miktar !== null ? ` (stokta: ${miktar} ${u.unit})` : "";
         return { value: u.code, label: `${u.code} — ${u.name}${stokMetni}` };
       }),
-    [urunler, stokHaritasi, form.kaynak_depo],
+    [urunler, stokHaritasiDepo, form.kaynak_depo],
   );
   const depoSecenekleri = useMemo(
     () => depolar.map((d) => ({ value: d.code, label: `${d.code} — ${d.name}` })),
@@ -74,9 +89,10 @@ export function TransferForm({
     [depoSecenekleri, kaynakSinirli, kendiDepoKodlari],
   );
 
-  // Ürünün kategorisine göre kaynak/hedef depodaki "uygun" reyonlar
-  // sistemce belirlenir — her ürün kategorisinin her depoda tam olarak
-  // bir reyonu olduğu için elle raf seçimine gerek kalmaz.
+  // Ürünün kategorisine göre kaynak/hedef depodaki "uygun" raflar (aynı
+  // reyonun A/B Blok ikilisi) sistemce bulunur. Tek seçenek varsa otomatik
+  // kilitlenir; iki seçenek varsa kullanıcı hangi rafı kullanacağını seçer
+  // — bu sayede aynı depo içinde bir raftan diğerine transfer de mümkün.
   const urunKategori = useMemo(
     () => urunler.find((u) => u.code === form.urun_kodu)?.category ?? null,
     [urunler, form.urun_kodu],
@@ -87,25 +103,53 @@ export function TransferForm({
   );
   const seciliUrunStok = useMemo(() => {
     if (!form.urun_kodu || !form.kaynak_depo) return null;
-    return stokHaritasi.get(`${form.urun_kodu}|${form.kaynak_depo}`) ?? 0;
-  }, [stokHaritasi, form.urun_kodu, form.kaynak_depo]);
+    return stokHaritasiDepo.get(`${form.urun_kodu}|${form.kaynak_depo}`) ?? 0;
+  }, [stokHaritasiDepo, form.urun_kodu, form.kaynak_depo]);
 
-  const uygunKaynakRaf = useMemo(() => {
-    if (!urunKategori || !form.kaynak_depo) return null;
-    return (
-      konumlar.find(
-        (k) => k.depo_kodu === form.kaynak_depo && k.category === urunKategori,
-      ) ?? null
+  const uygunKaynakRaflar = useMemo(() => {
+    if (!urunKategori || !form.kaynak_depo) return [];
+    return konumlar.filter(
+      (k) => k.depo_kodu === form.kaynak_depo && k.category === urunKategori,
     );
   }, [konumlar, urunKategori, form.kaynak_depo]);
-  const uygunHedefRaf = useMemo(() => {
-    if (!urunKategori || !form.hedef_depo) return null;
-    return (
-      konumlar.find(
-        (k) => k.depo_kodu === form.hedef_depo && k.category === urunKategori,
-      ) ?? null
+  const uygunHedefRaflar = useMemo(() => {
+    if (!urunKategori || !form.hedef_depo) return [];
+    return konumlar.filter(
+      (k) => k.depo_kodu === form.hedef_depo && k.category === urunKategori,
     );
   }, [konumlar, urunKategori, form.hedef_depo]);
+
+  const seciliKaynakRaf = useMemo(
+    () =>
+      uygunKaynakRaflar.length === 1
+        ? uygunKaynakRaflar[0]
+        : uygunKaynakRaflar.find((k) => k.code === form.kaynak_raf) ?? null,
+    [uygunKaynakRaflar, form.kaynak_raf],
+  );
+  const seciliHedefRaf = useMemo(
+    () =>
+      uygunHedefRaflar.length === 1
+        ? uygunHedefRaflar[0]
+        : uygunHedefRaflar.find((k) => k.code === form.hedef_raf) ?? null,
+    [uygunHedefRaflar, form.hedef_raf],
+  );
+
+  const kaynakRafSecenekleri = useMemo(
+    () =>
+      uygunKaynakRaflar.map((k) => {
+        const miktar = stokHaritasiRaf.get(`${form.urun_kodu}|${form.kaynak_depo}|${k.code}`) ?? 0;
+        return { value: k.code, label: `${k.code} — ${k.name} (${miktar} ${seciliUrunBirimi})` };
+      }),
+    [uygunKaynakRaflar, stokHaritasiRaf, form.urun_kodu, form.kaynak_depo, seciliUrunBirimi],
+  );
+  const hedefRafSecenekleri = useMemo(
+    () =>
+      uygunHedefRaflar.map((k) => {
+        const miktar = stokHaritasiRaf.get(`${form.urun_kodu}|${form.hedef_depo}|${k.code}`) ?? 0;
+        return { value: k.code, label: `${k.code} — ${k.name} (${miktar} ${seciliUrunBirimi})` };
+      }),
+    [uygunHedefRaflar, stokHaritasiRaf, form.urun_kodu, form.hedef_depo, seciliUrunBirimi],
+  );
 
   function alanDegisti(alan: keyof FormAlanlari, deger: string) {
     setForm((f) => ({ ...f, [alan]: deger }));
@@ -116,8 +160,13 @@ export function TransferForm({
     setHata(null);
     setBasari(null);
 
-    if (!uygunKaynakRaf || !uygunHedefRaf) {
-      setHata("Lütfen önce ürün, kaynak depo ve hedef depoyu seçin.");
+    if (!seciliKaynakRaf || !seciliHedefRaf) {
+      setHata("Lütfen önce ürün, kaynak depo/raf ve hedef depo/rafı seçin.");
+      return;
+    }
+
+    if (form.kaynak_depo === form.hedef_depo && seciliKaynakRaf.code === seciliHedefRaf.code) {
+      setHata("Kaynak ve hedef raf aynı olamaz — lütfen farklı bir raf seçin.");
       return;
     }
 
@@ -129,9 +178,9 @@ export function TransferForm({
       p_product_code: form.urun_kodu.trim(),
       p_quantity: Number(form.miktar),
       p_src_warehouse_code: form.kaynak_depo.trim(),
-      p_src_location_code: uygunKaynakRaf.code,
+      p_src_location_code: seciliKaynakRaf.code,
       p_dst_warehouse_code: form.hedef_depo.trim(),
-      p_dst_location_code: uygunHedefRaf.code,
+      p_dst_location_code: seciliHedefRaf.code,
       p_note: form.not || null,
     });
 
@@ -185,13 +234,23 @@ export function TransferForm({
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Kaynak raf kodu
-        <input
-          type="text"
-          value={uygunKaynakRaf ? `${uygunKaynakRaf.code} — ${uygunKaynakRaf.name}` : ""}
-          readOnly
-          placeholder="Önce ürün ve kaynak depo seçin"
-          className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
-        />
+        {uygunKaynakRaflar.length <= 1 ? (
+          <input
+            type="text"
+            value={seciliKaynakRaf ? `${seciliKaynakRaf.code} — ${seciliKaynakRaf.name}` : ""}
+            readOnly
+            placeholder="Önce ürün ve kaynak depo seçin"
+            className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
+          />
+        ) : (
+          <ComboBox
+            value={form.kaynak_raf}
+            onChange={(v) => alanDegisti("kaynak_raf", v)}
+            secenekler={kaynakRafSecenekleri}
+            placeholder="RAF-1A"
+            required
+          />
+        )}
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Hedef depo kodu
@@ -205,13 +264,23 @@ export function TransferForm({
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Hedef raf kodu
-        <input
-          type="text"
-          value={uygunHedefRaf ? `${uygunHedefRaf.code} — ${uygunHedefRaf.name}` : ""}
-          readOnly
-          placeholder="Önce ürün ve hedef depo seçin"
-          className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
-        />
+        {uygunHedefRaflar.length <= 1 ? (
+          <input
+            type="text"
+            value={seciliHedefRaf ? `${seciliHedefRaf.code} — ${seciliHedefRaf.name}` : ""}
+            readOnly
+            placeholder="Önce ürün ve hedef depo seçin"
+            className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
+          />
+        ) : (
+          <ComboBox
+            value={form.hedef_raf}
+            onChange={(v) => alanDegisti("hedef_raf", v)}
+            secenekler={hedefRafSecenekleri}
+            placeholder="RAF-1A"
+            required
+          />
+        )}
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Miktar{seciliUrunBirimi ? ` (${seciliUrunBirimi})` : ""}

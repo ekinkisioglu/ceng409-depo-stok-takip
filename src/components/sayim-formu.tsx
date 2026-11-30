@@ -3,11 +3,12 @@
 import { useMemo, useState } from "react";
 import { ComboBox } from "@/components/combo-box";
 import { createClient } from "@/lib/supabase/client";
-import type { Konum } from "@/lib/referans-veri";
+import type { Konum, StokSatiri } from "@/lib/referans-veri";
 
 type FormAlanlari = {
   urun_kodu: string;
   depo_kodu: string;
+  raf_kodu: string;
   miktar: string;
   not: string;
 };
@@ -16,14 +17,16 @@ type Props = {
   urunler: { code: string; name: string; category: string }[];
   depolar: { code: string; name: string }[];
   konumlar: Konum[];
+  stoklar: StokSatiri[];
   kendiDepoKodlari: string[];
 };
 
-export function SayimFormu({ urunler, depolar, konumlar, kendiDepoKodlari }: Props) {
+export function SayimFormu({ urunler, depolar, konumlar, stoklar, kendiDepoKodlari }: Props) {
   const depoSinirli = kendiDepoKodlari.length > 0;
   const bosForm: FormAlanlari = {
     urun_kodu: "",
     depo_kodu: kendiDepoKodlari.length === 1 ? kendiDepoKodlari[0] : "",
+    raf_kodu: "",
     miktar: "",
     not: "",
   };
@@ -48,19 +51,37 @@ export function SayimFormu({ urunler, depolar, konumlar, kendiDepoKodlari }: Pro
         : depoSecenekleriTumu,
     [depoSecenekleriTumu, depoSinirli, kendiDepoKodlari],
   );
-  // Ürünün kategorisine göre depodaki "uygun" reyon sistemce belirlenir —
-  // her ürün kategorisinin her depoda tam olarak bir reyonu olduğu için
-  // elle raf seçimine gerek kalmaz.
-  const uygunRaf = useMemo(() => {
-    if (!form.urun_kodu || !form.depo_kodu) return null;
+  // Ürünün kategorisine göre depodaki "uygun" raflar (aynı reyonun A/B
+  // Blok ikilisi) sistemce bulunur. Tek seçenek varsa otomatik kilitlenir;
+  // iki seçenek varsa kullanıcı hangisini saydığını seçer.
+  const uygunRaflar = useMemo(() => {
+    if (!form.urun_kodu || !form.depo_kodu) return [];
     const urunKategori = urunler.find((u) => u.code === form.urun_kodu)?.category;
-    if (!urunKategori) return null;
-    return (
-      konumlar.find(
-        (k) => k.depo_kodu === form.depo_kodu && k.category === urunKategori,
-      ) ?? null
+    if (!urunKategori) return [];
+    return konumlar.filter(
+      (k) => k.depo_kodu === form.depo_kodu && k.category === urunKategori,
     );
   }, [konumlar, urunler, form.urun_kodu, form.depo_kodu]);
+  const seciliRaf = useMemo(
+    () =>
+      uygunRaflar.length === 1
+        ? uygunRaflar[0]
+        : uygunRaflar.find((k) => k.code === form.raf_kodu) ?? null,
+    [uygunRaflar, form.raf_kodu],
+  );
+  const stokHaritasiRaf = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const s of stoklar) m.set(`${s.urun_kodu}|${s.depo_kodu}|${s.raf_kodu}`, s.miktar);
+    return m;
+  }, [stoklar]);
+  const rafSecenekleri = useMemo(
+    () =>
+      uygunRaflar.map((k) => {
+        const miktar = stokHaritasiRaf.get(`${form.urun_kodu}|${form.depo_kodu}|${k.code}`) ?? 0;
+        return { value: k.code, label: `${k.code} — ${k.name} (sistemde: ${miktar})` };
+      }),
+    [uygunRaflar, stokHaritasiRaf, form.urun_kodu, form.depo_kodu],
+  );
 
   function alanDegisti(alan: keyof FormAlanlari, deger: string) {
     setForm((f) => ({ ...f, [alan]: deger }));
@@ -72,8 +93,12 @@ export function SayimFormu({ urunler, depolar, konumlar, kendiDepoKodlari }: Pro
     setSonuc(null);
     setYukleniyor(true);
 
-    if (!uygunRaf) {
-      setHata("Lütfen önce ürün ve depo seçin.");
+    if (!seciliRaf) {
+      setHata(
+        uygunRaflar.length > 1
+          ? "Lütfen bir raf seçin."
+          : "Lütfen önce ürün ve depo seçin.",
+      );
       setYukleniyor(false);
       return;
     }
@@ -83,7 +108,7 @@ export function SayimFormu({ urunler, depolar, konumlar, kendiDepoKodlari }: Pro
     const { data, error } = await supabase.rpc("kayit_sayim", {
       p_product_code: form.urun_kodu.trim(),
       p_warehouse_code: form.depo_kodu.trim(),
-      p_location_code: uygunRaf.code,
+      p_location_code: seciliRaf.code,
       p_counted_quantity: Number(form.miktar),
       p_note: form.not || null,
     });
@@ -138,13 +163,23 @@ export function SayimFormu({ urunler, depolar, konumlar, kendiDepoKodlari }: Pro
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Raf kodu
-        <input
-          type="text"
-          value={uygunRaf ? `${uygunRaf.code} — ${uygunRaf.name}` : ""}
-          readOnly
-          placeholder="Önce ürün ve depo seçin"
-          className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
-        />
+        {uygunRaflar.length <= 1 ? (
+          <input
+            type="text"
+            value={seciliRaf ? `${seciliRaf.code} — ${seciliRaf.name}` : ""}
+            readOnly
+            placeholder="Önce ürün ve depo seçin"
+            className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
+          />
+        ) : (
+          <ComboBox
+            value={form.raf_kodu}
+            onChange={(v) => alanDegisti("raf_kodu", v)}
+            secenekler={rafSecenekleri}
+            placeholder="RAF-1A"
+            required
+          />
+        )}
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Fiziksel sayım miktarı

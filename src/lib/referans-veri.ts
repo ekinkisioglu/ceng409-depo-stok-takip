@@ -7,7 +7,12 @@ export type Konum = {
   category: string;
 };
 export type Urun = { code: string; name: string; category: string; unit: string };
-export type StokSatiri = { urun_kodu: string; depo_kodu: string; miktar: number };
+export type StokSatiri = {
+  urun_kodu: string;
+  depo_kodu: string;
+  raf_kodu: string;
+  miktar: number;
+};
 
 export async function referansVerileriGetir() {
   const supabase = await createClient();
@@ -22,7 +27,7 @@ export async function referansVerileriGetir() {
         .order("code"),
       supabase
         .from("stock_levels")
-        .select("quantity, products(code), locations(warehouses(code))"),
+        .select("quantity, products(code), locations(code, warehouses(code))"),
     ]);
 
   const konumlar: Konum[] = (konumlarHam ?? []).map((k) => ({
@@ -33,24 +38,23 @@ export async function referansVerileriGetir() {
       (k.warehouses as unknown as { code: string } | null)?.code ?? "",
   }));
 
-  // Aynı ürün+depo için (teorik olarak) birden çok raf satırı olabileceğinden
-  // (kategori eşleşmesiyle normalde tek raf olsa da) miktarlar toplanır.
-  const stokToplami = new Map<string, number>();
-  for (const s of stoklarHam ?? []) {
-    const urunKodu = (s.products as unknown as { code: string } | null)?.code;
-    const depoKodu = (
-      s.locations as unknown as { warehouses: { code: string } | null } | null
-    )?.warehouses?.code;
-    if (!urunKodu || !depoKodu) continue;
-    const anahtar = `${urunKodu}|${depoKodu}`;
-    stokToplami.set(anahtar, (stokToplami.get(anahtar) ?? 0) + Number(s.quantity));
-  }
-  const stoklar: StokSatiri[] = Array.from(stokToplami.entries()).map(
-    ([anahtar, miktar]) => {
-      const [urun_kodu, depo_kodu] = anahtar.split("|");
-      return { urun_kodu, depo_kodu, miktar };
-    },
-  );
+  // Her reyon artık 2 raf içerdiğinden (A/B Blok), stok raf bazında ayrı
+  // ayrı döner — depo bazlı toplamlar tüketen tarafta hesaplanır.
+  const stoklar: StokSatiri[] = (stoklarHam ?? [])
+    .map((s) => {
+      const urun_kodu = (s.products as unknown as { code: string } | null)?.code ?? "";
+      const konum = s.locations as unknown as {
+        code: string;
+        warehouses: { code: string } | null;
+      } | null;
+      return {
+        urun_kodu,
+        depo_kodu: konum?.warehouses?.code ?? "",
+        raf_kodu: konum?.code ?? "",
+        miktar: Number(s.quantity),
+      };
+    })
+    .filter((s) => s.urun_kodu && s.depo_kodu && s.raf_kodu);
 
   return {
     urunler: urunler ?? [],
