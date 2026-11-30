@@ -13,22 +13,24 @@ type FormAlanlari = {
   not: string;
 };
 
-const BOS_FORM: FormAlanlari = {
-  urun_kodu: "",
-  depo_kodu: "",
-  raf_kodu: "",
-  miktar: "",
-  not: "",
-};
-
 type Props = {
   urunler: { code: string; name: string }[];
   depolar: { code: string; name: string }[];
   konumlar: Konum[];
+  kendiDepoKodlari: string[];
 };
 
-export function SayimFormu({ urunler, depolar, konumlar }: Props) {
-  const [form, setForm] = useState<FormAlanlari>(BOS_FORM);
+export function SayimFormu({ urunler, depolar, konumlar, kendiDepoKodlari }: Props) {
+  const depoSinirli = kendiDepoKodlari.length > 0;
+  const bosForm: FormAlanlari = {
+    urun_kodu: "",
+    depo_kodu: kendiDepoKodlari.length === 1 ? kendiDepoKodlari[0] : "",
+    raf_kodu: "",
+    miktar: "",
+    not: "",
+  };
+
+  const [form, setForm] = useState<FormAlanlari>(bosForm);
   const [hata, setHata] = useState<string | null>(null);
   const [sonuc, setSonuc] = useState<string | null>(null);
   const [yukleniyor, setYukleniyor] = useState(false);
@@ -37,9 +39,16 @@ export function SayimFormu({ urunler, depolar, konumlar }: Props) {
     () => urunler.map((u) => ({ value: u.code, label: `${u.code} — ${u.name}` })),
     [urunler],
   );
-  const depoSecenekleri = useMemo(
+  const depoSecenekleriTumu = useMemo(
     () => depolar.map((d) => ({ value: d.code, label: `${d.code} — ${d.name}` })),
     [depolar],
+  );
+  const depoSecenekleri = useMemo(
+    () =>
+      depoSinirli
+        ? depoSecenekleriTumu.filter((d) => kendiDepoKodlari.includes(d.value))
+        : depoSecenekleriTumu,
+    [depoSecenekleriTumu, depoSinirli, kendiDepoKodlari],
   );
   const rafSecenekleri = useMemo(() => {
     const kaynak = form.depo_kodu
@@ -85,7 +94,7 @@ export function SayimFormu({ urunler, depolar, konumlar }: Props) {
         `Fark tespit edildi (${data}). Düzeltme talebi Depo Sorumlusu onayına gönderildi; stok miktarı onaylanana kadar değişmeyecek.`,
       );
     }
-    setForm(BOS_FORM);
+    setForm(bosForm);
   }
 
   return (
@@ -102,13 +111,22 @@ export function SayimFormu({ urunler, depolar, konumlar }: Props) {
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Depo kodu
-        <ComboBox
-          value={form.depo_kodu}
-          onChange={(v) => alanDegisti("depo_kodu", v)}
-          secenekler={depoSecenekleri}
-          placeholder="DEPO-A"
-          required
-        />
+        {depoSinirli && kendiDepoKodlari.length === 1 ? (
+          <input
+            type="text"
+            value={form.depo_kodu}
+            readOnly
+            className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
+          />
+        ) : (
+          <ComboBox
+            value={form.depo_kodu}
+            onChange={(v) => alanDegisti("depo_kodu", v)}
+            secenekler={depoSecenekleri}
+            placeholder="DEPO-A"
+            required
+          />
+        )}
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Raf kodu

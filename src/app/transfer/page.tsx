@@ -1,7 +1,7 @@
 import { AppShell } from "@/components/app-shell";
 import { BekleyenTransferSatiri } from "@/components/bekleyen-transfer-satiri";
 import { TransferForm } from "@/components/transfer-form";
-import { referansVerileriGetir } from "@/lib/referans-veri";
+import { kendiDepolarimGetir, referansVerileriGetir } from "@/lib/referans-veri";
 import { createClient } from "@/lib/supabase/server";
 
 type BekleyenTransfer = {
@@ -22,6 +22,7 @@ export default async function TransferPage(props: PageProps<"/transfer">) {
   const { urun } = await props.searchParams;
   const supabase = await createClient();
   const { urunler, depolar, konumlar } = await referansVerileriGetir();
+  const { depoKodlari: kendiDepoKodlari } = await kendiDepolarimGetir();
 
   const { data } = await supabase
     .from("stock_movements")
@@ -41,6 +42,7 @@ export default async function TransferPage(props: PageProps<"/transfer">) {
         urunler={urunler}
         depolar={depolar}
         konumlar={konumlar}
+        kendiDepoKodlari={kendiDepoKodlari}
       />
 
       <h2 className="text-sm font-semibold text-zinc-700">

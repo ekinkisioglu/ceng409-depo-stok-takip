@@ -21,6 +21,7 @@ type Props = {
   urunler: { code: string; name: string }[];
   depolar: { code: string; name: string }[];
   konumlar: Konum[];
+  kendiDepoKodlari: string[];
 };
 
 export function TransferForm({
@@ -28,11 +29,15 @@ export function TransferForm({
   urunler,
   depolar,
   konumlar,
+  kendiDepoKodlari,
 }: Props) {
   const router = useRouter();
+  // Depo Personeli yalnızca kendi atandığı depodan transfer başlatabilir;
+  // tek depoya atanmışsa seçim yapmasına gerek yok, otomatik doldurulur.
+  const kaynakSinirli = kendiDepoKodlari.length > 0;
   const bosForm: FormAlanlari = {
     urun_kodu: urunKoduBaslangic,
-    kaynak_depo: "",
+    kaynak_depo: kendiDepoKodlari.length === 1 ? kendiDepoKodlari[0] : "",
     kaynak_raf: "",
     hedef_depo: "",
     hedef_raf: "",
@@ -51,6 +56,10 @@ export function TransferForm({
   const depoSecenekleri = useMemo(
     () => depolar.map((d) => ({ value: d.code, label: `${d.code} — ${d.name}` })),
     [depolar],
+  );
+  const kaynakDepoSecenekleri = useMemo(
+    () => (kaynakSinirli ? depoSecenekleri.filter((d) => kendiDepoKodlari.includes(d.value)) : depoSecenekleri),
+    [depoSecenekleri, kaynakSinirli, kendiDepoKodlari],
   );
 
   const kaynakRafSecenekleri = useMemo(() => {
@@ -124,13 +133,22 @@ export function TransferForm({
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Kaynak depo kodu
-        <ComboBox
-          value={form.kaynak_depo}
-          onChange={(v) => alanDegisti("kaynak_depo", v)}
-          secenekler={depoSecenekleri}
-          placeholder="DEPO-A"
-          required
-        />
+        {kaynakSinirli && kendiDepoKodlari.length === 1 ? (
+          <input
+            type="text"
+            value={form.kaynak_depo}
+            readOnly
+            className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
+          />
+        ) : (
+          <ComboBox
+            value={form.kaynak_depo}
+            onChange={(v) => alanDegisti("kaynak_depo", v)}
+            secenekler={kaynakDepoSecenekleri}
+            placeholder="DEPO-A"
+            required
+          />
+        )}
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Kaynak raf kodu

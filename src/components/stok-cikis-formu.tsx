@@ -18,6 +18,7 @@ type Props = {
   urunler: { code: string; name: string }[];
   depolar: { code: string; name: string }[];
   konumlar: Konum[];
+  kendiDepoKodlari: string[];
 };
 
 export function StokCikisFormu({
@@ -25,10 +26,12 @@ export function StokCikisFormu({
   urunler,
   depolar,
   konumlar,
+  kendiDepoKodlari,
 }: Props) {
+  const depoSinirli = kendiDepoKodlari.length > 0;
   const bosForm: FormAlanlari = {
     urun_kodu: urunKoduBaslangic,
-    depo_kodu: "",
+    depo_kodu: kendiDepoKodlari.length === 1 ? kendiDepoKodlari[0] : "",
     raf_kodu: "",
     miktar: "",
     not: "",
@@ -45,9 +48,16 @@ export function StokCikisFormu({
     () => urunler.map((u) => ({ value: u.code, label: `${u.code} — ${u.name}` })),
     [urunler],
   );
-  const depoSecenekleri = useMemo(
+  const depoSecenekleriTumu = useMemo(
     () => depolar.map((d) => ({ value: d.code, label: `${d.code} — ${d.name}` })),
     [depolar],
+  );
+  const depoSecenekleri = useMemo(
+    () =>
+      depoSinirli
+        ? depoSecenekleriTumu.filter((d) => kendiDepoKodlari.includes(d.value))
+        : depoSecenekleriTumu,
+    [depoSecenekleriTumu, depoSinirli, kendiDepoKodlari],
   );
   const rafSecenekleri = useMemo(() => {
     const kaynak = form.depo_kodu
@@ -120,13 +130,22 @@ export function StokCikisFormu({
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Kaynak depo kodu
-        <ComboBox
-          value={form.depo_kodu}
-          onChange={(v) => alanDegisti("depo_kodu", v)}
-          secenekler={depoSecenekleri}
-          placeholder="DEPO-A"
-          required
-        />
+        {depoSinirli && kendiDepoKodlari.length === 1 ? (
+          <input
+            type="text"
+            value={form.depo_kodu}
+            readOnly
+            className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
+          />
+        ) : (
+          <ComboBox
+            value={form.depo_kodu}
+            onChange={(v) => alanDegisti("depo_kodu", v)}
+            secenekler={depoSecenekleri}
+            placeholder="DEPO-A"
+            required
+          />
+        )}
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Kaynak raf kodu
