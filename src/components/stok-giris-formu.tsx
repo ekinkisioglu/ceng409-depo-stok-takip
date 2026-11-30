@@ -8,14 +8,13 @@ import type { Konum } from "@/lib/referans-veri";
 type FormAlanlari = {
   urun_kodu: string;
   depo_kodu: string;
-  raf_kodu: string;
   miktar: string;
   not: string;
 };
 
 type Props = {
   urunKoduBaslangic?: string;
-  urunler: { code: string; name: string }[];
+  urunler: { code: string; name: string; category: string }[];
   depolar: { code: string; name: string }[];
   konumlar: Konum[];
   kendiDepoKodlari: string[];
@@ -34,7 +33,6 @@ export function StokGirisFormu({
   const bosForm: FormAlanlari = {
     urun_kodu: urunKoduBaslangic,
     depo_kodu: kendiDepoKodlari.length === 1 ? kendiDepoKodlari[0] : "",
-    raf_kodu: "",
     miktar: "",
     not: "",
   };
@@ -61,15 +59,19 @@ export function StokGirisFormu({
         : depoSecenekleriTumu,
     [depoSecenekleriTumu, depoSinirli, kendiDepoKodlari],
   );
-  const rafSecenekleri = useMemo(() => {
-    const kaynak = form.depo_kodu
-      ? konumlar.filter((k) => k.depo_kodu === form.depo_kodu)
-      : konumlar;
-    return kaynak.map((k) => ({
-      value: k.code,
-      label: form.depo_kodu ? `${k.code} — ${k.name}` : `${k.depo_kodu}/${k.code} — ${k.name}`,
-    }));
-  }, [konumlar, form.depo_kodu]);
+  // Ürünün kategorisine göre hedef depodaki "uygun" reyon sistemce
+  // belirlenir — her ürün kategorisinin her depoda tam olarak bir
+  // reyonu olduğu için elle raf seçimine gerek kalmaz.
+  const uygunRaf = useMemo(() => {
+    if (!form.urun_kodu || !form.depo_kodu) return null;
+    const urunKategori = urunler.find((u) => u.code === form.urun_kodu)?.category;
+    if (!urunKategori) return null;
+    return (
+      konumlar.find(
+        (k) => k.depo_kodu === form.depo_kodu && k.category === urunKategori,
+      ) ?? null
+    );
+  }, [konumlar, urunler, form.urun_kodu, form.depo_kodu]);
 
   function alanDegisti(alan: keyof FormAlanlari, deger: string) {
     setForm((f) => ({ ...f, [alan]: deger }));
@@ -79,10 +81,15 @@ export function StokGirisFormu({
     e.preventDefault();
     setHata(null);
     setBasari(null);
+    if (!uygunRaf) {
+      setHata("Lütfen önce ürün ve depo seçin.");
+      return;
+    }
     setOnayEkraninda(true);
   }
 
   async function handleOnayla() {
+    if (!uygunRaf) return;
     setYukleniyor(true);
     const supabase = createClient();
 
@@ -93,7 +100,7 @@ export function StokGirisFormu({
       p_movement_type: "GIRIS",
       p_quantity: Number(form.miktar),
       p_warehouse_code: form.depo_kodu.trim(),
-      p_location_code: form.raf_kodu.trim(),
+      p_location_code: uygunRaf.code,
       p_note: form.not || null,
       p_idempotency_key: idemKey,
     });
@@ -149,12 +156,12 @@ export function StokGirisFormu({
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Hedef raf kodu
-        <ComboBox
-          value={form.raf_kodu}
-          onChange={(v) => alanDegisti("raf_kodu", v)}
-          secenekler={rafSecenekleri}
-          placeholder="RAF-3"
-          required
+        <input
+          type="text"
+          value={uygunRaf ? `${uygunRaf.code} — ${uygunRaf.name}` : ""}
+          readOnly
+          placeholder="Önce ürün ve depo seçin"
+          className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
         />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
@@ -196,7 +203,7 @@ export function StokGirisFormu({
         <p className="mt-1">
           <b>{form.urun_kodu}</b> ürününe{" "}
           <b>
-            {form.depo_kodu}/{form.raf_kodu}
+            {form.depo_kodu}/{uygunRaf?.code}
           </b>{" "}
           konumuna <b>{form.miktar}</b> birim giriş yapılacak.
         </p>

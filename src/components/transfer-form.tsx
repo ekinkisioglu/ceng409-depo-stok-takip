@@ -9,16 +9,14 @@ import type { Konum } from "@/lib/referans-veri";
 type FormAlanlari = {
   urun_kodu: string;
   kaynak_depo: string;
-  kaynak_raf: string;
   hedef_depo: string;
-  hedef_raf: string;
   miktar: string;
   not: string;
 };
 
 type Props = {
   urunKoduBaslangic?: string;
-  urunler: { code: string; name: string }[];
+  urunler: { code: string; name: string; category: string }[];
   depolar: { code: string; name: string }[];
   konumlar: Konum[];
   kendiDepoKodlari: string[];
@@ -38,9 +36,7 @@ export function TransferForm({
   const bosForm: FormAlanlari = {
     urun_kodu: urunKoduBaslangic,
     kaynak_depo: kendiDepoKodlari.length === 1 ? kendiDepoKodlari[0] : "",
-    kaynak_raf: "",
     hedef_depo: "",
-    hedef_raf: "",
     miktar: "",
     not: "",
   };
@@ -62,28 +58,29 @@ export function TransferForm({
     [depoSecenekleri, kaynakSinirli, kendiDepoKodlari],
   );
 
-  const kaynakRafSecenekleri = useMemo(() => {
-    const kaynak = form.kaynak_depo
-      ? konumlar.filter((k) => k.depo_kodu === form.kaynak_depo)
-      : konumlar;
-    return kaynak.map((k) => ({
-      value: k.code,
-      label: form.kaynak_depo
-        ? `${k.code} — ${k.name}`
-        : `${k.depo_kodu}/${k.code} — ${k.name}`,
-    }));
-  }, [konumlar, form.kaynak_depo]);
-  const hedefRafSecenekleri = useMemo(() => {
-    const kaynak = form.hedef_depo
-      ? konumlar.filter((k) => k.depo_kodu === form.hedef_depo)
-      : konumlar;
-    return kaynak.map((k) => ({
-      value: k.code,
-      label: form.hedef_depo
-        ? `${k.code} — ${k.name}`
-        : `${k.depo_kodu}/${k.code} — ${k.name}`,
-    }));
-  }, [konumlar, form.hedef_depo]);
+  // Ürünün kategorisine göre kaynak/hedef depodaki "uygun" reyonlar
+  // sistemce belirlenir — her ürün kategorisinin her depoda tam olarak
+  // bir reyonu olduğu için elle raf seçimine gerek kalmaz.
+  const urunKategori = useMemo(
+    () => urunler.find((u) => u.code === form.urun_kodu)?.category ?? null,
+    [urunler, form.urun_kodu],
+  );
+  const uygunKaynakRaf = useMemo(() => {
+    if (!urunKategori || !form.kaynak_depo) return null;
+    return (
+      konumlar.find(
+        (k) => k.depo_kodu === form.kaynak_depo && k.category === urunKategori,
+      ) ?? null
+    );
+  }, [konumlar, urunKategori, form.kaynak_depo]);
+  const uygunHedefRaf = useMemo(() => {
+    if (!urunKategori || !form.hedef_depo) return null;
+    return (
+      konumlar.find(
+        (k) => k.depo_kodu === form.hedef_depo && k.category === urunKategori,
+      ) ?? null
+    );
+  }, [konumlar, urunKategori, form.hedef_depo]);
 
   function alanDegisti(alan: keyof FormAlanlari, deger: string) {
     setForm((f) => ({ ...f, [alan]: deger }));
@@ -93,6 +90,12 @@ export function TransferForm({
     e.preventDefault();
     setHata(null);
     setBasari(null);
+
+    if (!uygunKaynakRaf || !uygunHedefRaf) {
+      setHata("Lütfen önce ürün, kaynak depo ve hedef depoyu seçin.");
+      return;
+    }
+
     setYukleniyor(true);
 
     const supabase = createClient();
@@ -101,9 +104,9 @@ export function TransferForm({
       p_product_code: form.urun_kodu.trim(),
       p_quantity: Number(form.miktar),
       p_src_warehouse_code: form.kaynak_depo.trim(),
-      p_src_location_code: form.kaynak_raf.trim(),
+      p_src_location_code: uygunKaynakRaf.code,
       p_dst_warehouse_code: form.hedef_depo.trim(),
-      p_dst_location_code: form.hedef_raf.trim(),
+      p_dst_location_code: uygunHedefRaf.code,
       p_note: form.not || null,
     });
 
@@ -152,12 +155,12 @@ export function TransferForm({
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Kaynak raf kodu
-        <ComboBox
-          value={form.kaynak_raf}
-          onChange={(v) => alanDegisti("kaynak_raf", v)}
-          secenekler={kaynakRafSecenekleri}
-          placeholder="RAF-3"
-          required
+        <input
+          type="text"
+          value={uygunKaynakRaf ? `${uygunKaynakRaf.code} — ${uygunKaynakRaf.name}` : ""}
+          readOnly
+          placeholder="Önce ürün ve kaynak depo seçin"
+          className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
         />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
@@ -172,12 +175,12 @@ export function TransferForm({
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Hedef raf kodu
-        <ComboBox
-          value={form.hedef_raf}
-          onChange={(v) => alanDegisti("hedef_raf", v)}
-          secenekler={hedefRafSecenekleri}
-          placeholder="RAF-1"
-          required
+        <input
+          type="text"
+          value={uygunHedefRaf ? `${uygunHedefRaf.code} — ${uygunHedefRaf.name}` : ""}
+          readOnly
+          placeholder="Önce ürün ve hedef depo seçin"
+          className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
         />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">

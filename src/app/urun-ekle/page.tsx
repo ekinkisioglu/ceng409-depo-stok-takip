@@ -26,6 +26,7 @@ export default function UrunEklePage() {
       p_name: String(form.get("ad") ?? "").trim(),
       p_unit: String(form.get("birim") ?? ""),
       p_critical_level: Number(form.get("kritik_seviye") ?? 0),
+      p_category: String(form.get("kategori") ?? ""),
     });
 
     setYukleniyor(false);
@@ -72,6 +73,18 @@ export default function UrunEklePage() {
             <option value="adet">Adet</option>
             <option value="koli">Koli</option>
             <option value="kg">Kg</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+          Kategori (hangi reyona yerleştirilecek)
+          <select
+            name="kategori"
+            required
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+          >
+            <option value="elyaf_iplik">Elyaf ve İplik</option>
+            <option value="kumas_kimyasal">Kumaş ve Kimyasal</option>
+            <option value="aksesuar">Aksesuar</option>
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
