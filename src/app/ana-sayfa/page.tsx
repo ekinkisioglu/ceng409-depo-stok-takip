@@ -50,6 +50,23 @@ export default async function AnaSayfaPage() {
     }
   }
 
+  let depoEtiketi = "";
+  if (rol === "depo_sorumlusu") {
+    depoEtiketi = "Tüm Depolar";
+  } else if (rol === "depo_personeli" && auth.user) {
+    const { data: atamalar } = await supabase
+      .from("warehouse_assignments")
+      .select("warehouses(code, name)")
+      .eq("user_id", auth.user.id);
+    depoEtiketi = (atamalar ?? [])
+      .map((a) => {
+        const depo = a.warehouses as unknown as { code: string; name: string } | null;
+        return depo ? `${depo.code} (${depo.name})` : null;
+      })
+      .filter(Boolean)
+      .join(", ");
+  }
+
   const { count: bekleyenGorevSayisi } = await supabase
     .from("tasks")
     .select("id", { count: "exact", head: true })
@@ -91,6 +108,12 @@ export default async function AnaSayfaPage() {
         <span className="font-medium">
           {ROL_ETIKETI[rol] ?? "bilinmiyor"}
         </span>
+        {depoEtiketi ? (
+          <>
+            {" "}
+            — depo: <span className="font-medium">{depoEtiketi}</span>
+          </>
+        ) : null}
       </p>
 
       <div className="flex gap-2">
