@@ -10,6 +10,7 @@ const islemler = [
   { href: "/sayim", label: "Sayım" },
   { href: "/gecmis", label: "Stok Sorgula / Geçmiş" },
   { href: "/gorevler", label: "Görevlerim" },
+  { href: "/depo-doluluk", label: "Depo Doluluk" },
 ];
 
 const ROL_ETIKETI: Record<string, string> = {
