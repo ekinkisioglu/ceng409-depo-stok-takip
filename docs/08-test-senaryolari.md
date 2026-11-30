@@ -1,6 +1,6 @@
 # 8. Test ve Doğrulama
 
-> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 35 senaryo kayıt altına alınmıştır.
+> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 38 senaryo kayıt altına alınmıştır.
 >
 > **Not:** Aşağıdaki testlerde geçen ürün kodları (P-1001, P-1003, P-1004 vb.) geliştirme aşamasında kullanılan geçici/genel örnek kataloğa aittir. Proje daha sonra gerçekçilik için **tekstil hammadde deposu** temasına (21 ürün, `HM-001`–`HM-021` kodları) geçirilmiştir (bkz. `supabase/migrations/0009_tekstil_temasi.sql`). Test edilen **iş kuralları ve mekanizmalar** (yetersiz stok kontrolü, depo yetkisi, eşzamanlılık kilidi, idempotency, onay akışları) ürün kataloğundan bağımsızdır ve tema değişikliğinden sonra da aynı şekilde çalıştığı yeniden doğrulanmıştır (örn. `HM-001` ile stok girişi testi: 450→460).
 
@@ -41,6 +41,9 @@
 | T33 | Kötü durum (geçersiz kategori) | `ekle_urun`'a geçersiz kategori verilmesi | `p_category: 'yanlis_kategori'` ile yeni ürün eklenmeye çalışılıyor | Reddedilir | "Geçersiz kategori: yanlis_kategori" ile reddedildi | ✅ |
 | T34 | Normal (veri bütünlüğü) | Raf yapısı 5 kategoriye bölündükten sonra tüm stok satırlarının doğru reyonda olması | 10 `stock_levels` satırının tamamı için ürün kategorisi ile raf kategorisi karşılaştırıldı | Her satırda `product.category == location.category` olmalı | 10 satırın 10'u da eşleşti, uyuşmazlık yok | ✅ |
 | T35 | Normal (UX, 5 kategori) | 5 ince kategorinin her biri için doğru reyonun otomatik seçilmesi | `HM-001` (elyaf→RAF-1), `HM-006` (iplik→RAF-2), `HM-011` (kumas→RAF-3), `HM-014` (kimyasal→RAF-4), `HM-018` (aksesuar→RAF-5) ile Transfer/Stok Girişi/Stok Çıkışı sayfaları | Her biri kendi kategorisine ait reyonu göstermeli | Beşi de doğru reyonu gösterdi | ✅ |
+| T36 | Normal (UX) | Transfer'de seçili ürünün kaynak depodaki mevcut stoğunun gösterilmesi | Kerem Aksoy (DEPO-A) → `/transfer?urun=HM-001` | "Kaynak depoda mevcut stok: 410" görünmeli | Doğru gösterildi (410) | ✅ |
+| T37 | Normal (sınır durum) | Hiç stok satırı olmayan bir ürün için 0 gösterilmesi | `/transfer?urun=HM-003` (DEPO-A'da stok satırı yok) | "Kaynak depoda mevcut stok: 0" görünmeli | Doğru gösterildi (0) | ✅ |
+| T38 | Normal (yetki karşılaştırma) | Kaynak depo henüz bilinmiyorsa stok bilgisinin gizli kalması | Elif Karahan (Depo Sorumlusu) → `/transfer?urun=HM-001` (kaynak depo henüz seçilmedi) | Stok bilgisi satırı hiç görünmemeli | Satır görünmedi | ✅ |
 
 ## Notlar
 
