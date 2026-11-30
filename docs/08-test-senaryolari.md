@@ -1,6 +1,6 @@
 # 8. Test ve Doğrulama
 
-> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 38 senaryo kayıt altına alınmıştır.
+> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 40 senaryo kayıt altına alınmıştır.
 >
 > **Not:** Aşağıdaki testlerde geçen ürün kodları (P-1001, P-1003, P-1004 vb.) geliştirme aşamasında kullanılan geçici/genel örnek kataloğa aittir. Proje daha sonra gerçekçilik için **tekstil hammadde deposu** temasına (21 ürün, `HM-001`–`HM-021` kodları) geçirilmiştir (bkz. `supabase/migrations/0009_tekstil_temasi.sql`). Test edilen **iş kuralları ve mekanizmalar** (yetersiz stok kontrolü, depo yetkisi, eşzamanlılık kilidi, idempotency, onay akışları) ürün kataloğundan bağımsızdır ve tema değişikliğinden sonra da aynı şekilde çalıştığı yeniden doğrulanmıştır (örn. `HM-001` ile stok girişi testi: 450→460).
 
@@ -44,6 +44,8 @@
 | T36 | Normal (UX) | Transfer'de seçili ürünün kaynak depodaki mevcut stoğunun gösterilmesi | Kerem Aksoy (DEPO-A) → `/transfer?urun=HM-001` | "Kaynak depoda mevcut stok: 410" görünmeli | Doğru gösterildi (410) | ✅ |
 | T37 | Normal (sınır durum) | Hiç stok satırı olmayan bir ürün için 0 gösterilmesi | `/transfer?urun=HM-003` (DEPO-A'da stok satırı yok) | "Kaynak depoda mevcut stok: 0" görünmeli | Doğru gösterildi (0) | ✅ |
 | T38 | Normal (yetki karşılaştırma) | Kaynak depo henüz bilinmiyorsa stok bilgisinin gizli kalması | Elif Karahan (Depo Sorumlusu) → `/transfer?urun=HM-001` (kaynak depo henüz seçilmedi) | Stok bilgisi satırı hiç görünmemeli | Satır görünmedi | ✅ |
+| T39 | Normal (UX, birim) | Stok ve miktar etiketlerinde ölçü birimi gösterimi | `/transfer?urun=HM-001` (kg) ve `/transfer?urun=HM-018` (koli) | "410 kg" / "Miktar (kg)" ve "15 koli" / "Miktar (koli)" görünmeli | İkisi de doğru birimle gösterildi | ✅ |
+| T40 | Normal (veri senkronizasyonu) | Gerçek bir transfer sonrası stok gösteriminin güncellenmesi | HM-018, DEPO-A→DEPO-B, 1 koli transfer edildi (15→14), sayfa yeniden yüklendi | "Kaynak depoda mevcut stok: 14 koli" görünmeli | Doğru güncellenmiş değer (14 koli) görüldü | ✅ |
 
 ## Notlar
 
