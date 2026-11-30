@@ -6,7 +6,7 @@
 
 Bir üretim işletmesi/dağıtım deposunda stok hareketleri (giriş, çıkış, transfer, sayım) günümüzde kağıt üzerinde, sözlü iletişimle veya farklı sorumlular tarafından tutulan tutarsız kayıtlarla yönetilmektedir. Bu durum; stok miktarlarının fiziksel durumla uyuşmamasına, hangi kullanıcının hangi işlemi ne zaman yaptığının izlenememesine, kritik seviyenin altına düşen ürünlerin fark edilmemesine ve depolar/raflar arası transferlerin takip edilememesine yol açar.
 
-**Varsayılan iş bağlamı (örnek vaka):** Birden fazla deposu/ambarı olan orta ölçekli bir üretim işletmesi. Depoda hem hammadde/yarı mamul hem de ürün adedi bazında (adet/koli/kg gibi farklı ölçü birimlerinde) takip edilen kalemler bulunur. Veriler sentetik/örnek olacaktır (gerçek işletme verisi kullanılmayacaktır).
+**Varsayılan iş bağlamı (örnek vaka):** Denizli bölgesinde faaliyet gösteren bir **tekstil üretim işletmesinin hammadde deposu**. İki farklı fiziksel lokasyonu vardır (Denizli Merkez ve İstanbul Şube), her ikisinde de aynı ürün kataloğu (elyaf, iplik, ham kumaş, boya/kimyasal, yardımcı malzeme) adet/koli/kg gibi farklı ölçü birimlerinde takip edilir. İki lokasyon aynı ürünleri tuttuğu için aralarındaki transfer (stok takviyesi) iş akışı anlamlıdır. Veriler sentetik/örnek olacaktır (gerçek işletme verisi kullanılmayacaktır).
 
 ## 1.2 Amaç
 

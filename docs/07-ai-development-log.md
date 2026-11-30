@@ -113,3 +113,11 @@
 - **AI çıktısı:** Yeni test hesabı (Burak Çelik, depo.b.personel.ceng409@mailinator.com) oluşturuldu, profil kaydı ve DEPO-B ataması yapıldı. Ayrıca kullanıcı isteğiyle mevcut iki hesabın görünen adları da sentetik ama gerçekçi isimlere güncellendi (Kerem Aksoy, Elif Karahan).
 - **Ekip kararı:** Kabul edildi.
 - **Doğrulama:** Burak Çelik ile DEPO-A'da işlem denemesi "Bu depo için yetkiniz yok: DEPO-A" ile reddedildi; DEPO-B'de aynı işlem başarılı oldu (yeni miktar 19). Böylece kısıtın her iki yönde de (DEPO-A personeli DEPO-B'ye giremiyor, DEPO-B personeli DEPO-A'ya giremiyor) çalıştığı kanıtlandı (bkz. T22/T23).
+
+## Kayıt 15 — Tema değişikliği: Tekstil Hammadde Deposu
+
+- **Araç / amaç:** Claude — kullanıcı, genel/soyut örnek ürünler (Vida M6, Saç Levha) yerine gerçekçi ve bölgeye uygun bir sektör temasına geçilmesini istedi (Pamukkale Üniversitesi'nin bulunduğu Denizli, Türkiye'nin tekstil üretim merkezlerinden biridir).
+- **İstem özeti:** Önce "iki farklı aşama (hammadde/sevkiyat) deposu arasında transfer mantıklı mı?" sorusu tartışıldı — kullanıcı haklı bir tutarsızlık yakaladı (farklı üretim aşamaları arasında aynı SKU transfer edilmez). Bunun yerine iki depo, **aynı ürün kataloğunu tutan iki farklı fiziksel lokasyon** (Denizli Merkez / İstanbul Şube) olarak kurgulandı. Ürün çeşitliliği için kullanıcı "gerçek bir tekstil fabrikasında ne kadar çeşit varsa o kadarı" istedi; önce tablo olarak sunulup onaylandıktan sonra uygulandı.
+- **AI çıktısı:** `supabase/migrations/0009_tekstil_temasi.sql` — eski örnek veriyi (çocuk tablolar dahil) temizleyip 21 ürünlük yeni bir katalog (elyaf, iplik, ham kumaş, boya/kimyasal, yardımcı malzeme — hepsi `HM-XXX` kodlu), gerçekçi depo/raf isimleri ve DEPO-B'ye simetri için ikinci bir raf ekliyor. Bazı ürünler bilinçli olarak kritik seviyenin altında seed edildi (Yönetim Paneli uyarısını canlı göstermek için).
+- **Ekip kararı:** Kabul edildi.
+- **Doğrulama:** REST API ile 21 ürünün, güncellenmiş depo/raf isimlerinin ve 3 kritik stok uyarısının (HM-007, HM-014, HM-018) doğru oluştuğu doğrulandı. Canlı sitede `/urun-ara` combobox'ının 21 ürünü, Yönetim Paneli'nin kritik stok sayısını (3) doğru gösterdiği teyit edildi. Yeni katalogla (`HM-001`) gerçek bir stok girişi işlemi (450→460) yapılarak iş kurallarının kataloğun içeriğinden bağımsız, değişmeden çalıştığı kanıtlandı.
