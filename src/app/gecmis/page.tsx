@@ -1,4 +1,6 @@
 import { AppShell } from "@/components/app-shell";
+import { DurumRozeti } from "@/components/durum-rozeti";
+import { ExcelAktarButonu } from "@/components/excel-aktar-butonu";
 import { createClient } from "@/lib/supabase/server";
 
 type Hareket = {
@@ -98,6 +100,23 @@ export default async function GecmisPage(props: PageProps<"/gecmis">) {
 
       {error ? <p className="text-sm text-red-600">Hata: {error.message}</p> : null}
 
+      <ExcelAktarButonu
+        satirlar={filtrelenmis.map((h) => ({
+          tarih: new Date(h.created_at).toLocaleString("tr-TR"),
+          tur: TUR_ETIKETI[h.movement_type] ?? h.movement_type,
+          urun: `${h.products?.code ?? ""} ${h.products?.name ?? ""}`.trim(),
+          miktar: h.quantity,
+          kaynak: h.source_location_id
+            ? `${h.source_location_id.warehouses?.code ?? ""}/${h.source_location_id.code}`
+            : "",
+          hedef: h.target_location_id
+            ? `${h.target_location_id.warehouses?.code ?? ""}/${h.target_location_id.code}`
+            : "",
+          kullanici: h.users?.full_name ?? "?",
+          durum: h.status,
+        }))}
+      />
+
       {filtrelenmis.length === 0 ? (
         <p className="text-sm text-zinc-500">Kayıt bulunamadı.</p>
       ) : (
@@ -125,8 +144,9 @@ export default async function GecmisPage(props: PageProps<"/gecmis">) {
                   ? ` → ${h.target_location_id.warehouses?.code}/${h.target_location_id.code}`
                   : ""}
               </div>
-              <div className="text-zinc-400">
-                {h.users?.full_name ?? "?"} · durum: {h.status}
+              <div className="flex items-center justify-between text-zinc-400">
+                <span>{h.users?.full_name ?? "?"}</span>
+                <DurumRozeti durum={h.status} />
               </div>
             </li>
           ))}

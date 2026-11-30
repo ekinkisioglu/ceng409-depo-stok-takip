@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { DurumRozeti } from "@/components/durum-rozeti";
 import { createClient } from "@/lib/supabase/client";
 
 type Props = {
@@ -39,9 +40,12 @@ export function BekleyenTransferSatiri({
 
   return (
     <li className="flex flex-col gap-2 rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm">
-      <span>
-        {urunEtiketi}: {kaynakEtiketi} → {hedefEtiketi} ({miktar})
-      </span>
+      <div className="flex items-center justify-between gap-2">
+        <span>
+          {urunEtiketi}: {kaynakEtiketi} → {hedefEtiketi} ({miktar})
+        </span>
+        <DurumRozeti durum="beklemede" />
+      </div>
       {hata ? <p className="text-red-600">{hata}</p> : null}
       <div className="flex gap-2">
         <button

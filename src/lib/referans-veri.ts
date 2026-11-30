@@ -28,3 +28,16 @@ export async function referansVerileriGetir() {
     konumlar,
   };
 }
+
+// Yalnızca Depo Sorumlusu çağırdığında anlamlı veri döner (RLS: herkes
+// sadece kendi satırını görebilir, sorumlu tümünü görebilir).
+export async function personelListesiGetir() {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("users")
+    .select("email, full_name")
+    .eq("role", "depo_personeli")
+    .order("full_name");
+
+  return data ?? [];
+}
