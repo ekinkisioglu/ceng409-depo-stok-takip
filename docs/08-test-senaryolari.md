@@ -1,6 +1,6 @@
 # 8. Test ve Doğrulama
 
-> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 33 senaryo kayıt altına alınmıştır.
+> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 35 senaryo kayıt altına alınmıştır.
 >
 > **Not:** Aşağıdaki testlerde geçen ürün kodları (P-1001, P-1003, P-1004 vb.) geliştirme aşamasında kullanılan geçici/genel örnek kataloğa aittir. Proje daha sonra gerçekçilik için **tekstil hammadde deposu** temasına (21 ürün, `HM-001`–`HM-021` kodları) geçirilmiştir (bkz. `supabase/migrations/0009_tekstil_temasi.sql`). Test edilen **iş kuralları ve mekanizmalar** (yetersiz stok kontrolü, depo yetkisi, eşzamanlılık kilidi, idempotency, onay akışları) ürün kataloğundan bağımsızdır ve tema değişikliğinden sonra da aynı şekilde çalıştığı yeniden doğrulanmıştır (örn. `HM-001` ile stok girişi testi: 450→460).
 
@@ -39,6 +39,8 @@
 | T31 | Normal (UX, farklı kategoriler) | 3 farklı ürün kategorisi için doğru reyonun seçilmesi | `HM-001` (elyaf_iplik), `HM-011` (kumas_kimyasal), `HM-018` (aksesuar) ile Transfer/Stok Girişi/Stok Çıkışı sayfaları | Her biri kendi kategorisine ait reyonu (RAF-1/RAF-2/RAF-3) göstermeli | Üçü de doğru reyonu gösterdi | ✅ |
 | T32 | Normal | Yeni raf kodlarıyla gerçek bir stok hareketi | HM-011, DEPO-A/RAF-2, GİRİŞ +10 | Miktar artmalı, hareket kaydedilmeli | 600→610, `stock_movements` kaydı oluştu | ✅ |
 | T33 | Kötü durum (geçersiz kategori) | `ekle_urun`'a geçersiz kategori verilmesi | `p_category: 'yanlis_kategori'` ile yeni ürün eklenmeye çalışılıyor | Reddedilir | "Geçersiz kategori: yanlis_kategori" ile reddedildi | ✅ |
+| T34 | Normal (veri bütünlüğü) | Raf yapısı 5 kategoriye bölündükten sonra tüm stok satırlarının doğru reyonda olması | 10 `stock_levels` satırının tamamı için ürün kategorisi ile raf kategorisi karşılaştırıldı | Her satırda `product.category == location.category` olmalı | 10 satırın 10'u da eşleşti, uyuşmazlık yok | ✅ |
+| T35 | Normal (UX, 5 kategori) | 5 ince kategorinin her biri için doğru reyonun otomatik seçilmesi | `HM-001` (elyaf→RAF-1), `HM-006` (iplik→RAF-2), `HM-011` (kumas→RAF-3), `HM-014` (kimyasal→RAF-4), `HM-018` (aksesuar→RAF-5) ile Transfer/Stok Girişi/Stok Çıkışı sayfaları | Her biri kendi kategorisine ait reyonu göstermeli | Beşi de doğru reyonu gösterdi | ✅ |
 
 ## Notlar
 
