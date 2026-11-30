@@ -129,3 +129,11 @@
 - **AI çıktısı:** `supabase/migrations/0010_gorevler.sql` — Depo Sorumlusu'nun personele görev atayabildiği, personelin "Tamamlandı/İptal" diyebildiği bir `tasks` tablosu ve iki güvenlik fonksiyonu (`olustur_gorev`, `gorev_durumu_guncelle`); yeni sayfalar (`/gorevler`, `/gorev-ata`); ortak `DurumRozeti` bileşeni (tüm beklemede/tamamlandı/iptal durumlarında tutarlı renk); `ExcelAktarButonu` (UTF-8 BOM'lu CSV indirme); Ana Ekran'ın bekleyen görev/kritik stok/bekleyen düzeltme/bekleyen transfer sayılarını gösteren gerçek bir dashboard'a dönüştürülmesi.
 - **Ekip kararı:** Kabul edildi. Rakip uygulamanın geri kalan (aşırı kapsamlı) özellikleri bilinçli olarak eklenmedi.
 - **Doğrulama:** REST API ile üç senaryo test edildi: Depo Personeli görev oluşturmaya çalıştı (reddedildi), Depo Sorumlusu Kerem Aksoy'a görev atadı (başarılı), ilgisiz bir personel (Burak Çelik) bu görevi tamamlamaya çalıştı (reddedildi — "Bu görev üzerinde yetkiniz yok"), Kerem Aksoy kendi görevini tamamladı (başarılı). Canlı sitede `/gorev-ata`'nın rol bazlı korunduğu (Personel: 307, Sorumlu: 200), Ana Ekran'da dashboard kartlarının ve Görevlerim listesinin doğru göründüğü, Hareket Geçmişi'nde "Excel'e Aktar" butonunun bulunduğu doğrulandı.
+
+## Kayıt 17 — Depo Doluluk ekranı
+
+- **Araç / amaç:** Claude — kullanıcı, rakip uygulamadaki "doluluk haritası" özelliğinin basitleştirilmiş bir versiyonunun eklenmesini istedi.
+- **İstem özeti:** Her rafın bir kapasitesi olacak, o raftaki toplam stoğun kapasiteye oranı (% doluluk) renkli bir çubukla gösterilecek şekilde tasarlandı. Farklı ölçü birimlerinin (kg/koli) aynı rafta karışık olabileceği durumda ham miktarların toplanmasının kesin bir hacim/ağırlık hesabı olmadığı, yalnızca gösterge amaçlı bir yaklaşıklama olduğu bilinçli bir sınırlama olarak kabul edildi ve arayüzde açıkça belirtildi.
+- **AI çıktısı:** `locations` tablosuna `capacity` kolonu eklendi (her raf için demo amaçlı gerçekçi değerler); `/depo-doluluk` sayfası — her raf için toplam stok/kapasite oranını %70/%90 eşiklerine göre yeşil/turuncu/kırmızı renkli bir çubukla gösteriyor.
+- **Ekip kararı:** Kabul edildi.
+- **Doğrulama:** REST API ile kapasite değerlerinin doğru yüklendiği, canlı sitede RAF-3 için 730/2000 (%37) gibi doğru hesaplanmış bir oranın göründüğü doğrulandı.

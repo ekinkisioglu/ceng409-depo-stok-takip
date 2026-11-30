@@ -14,7 +14,7 @@ Pamukkale Üniversitesi Endüstri Mühendisliği, CENG 409 Sistem Analizi ve Tas
 
 Adım 1-6 tamamlandı: giriş/kayıt, ürün arama/detay, stok girişi/çıkışı/transfer, sayım/düzeltme onayı, rol+depo bazlı yetkilendirme, hareket geçmişi ve Yönetim Paneli gerçek Supabase verisiyle uçtan uca çalışıyor. 7 kötü/alternatif durum (S1,S2,S5,S7,S8,S9,S11) güvenli biçimde ele alınmış, test senaryoları (eşzamanlılık dahil) çalıştırılmış durumda — bkz. `docs/08-test-senaryolari.md`. Ürün/depo verisi daha gerçekçi olması için tekstil hammadde temasına güncellendi (bkz. `supabase/migrations/0009_tekstil_temasi.sql`).
 
-**Ek özellikler (asgari kapsamın ötesinde, kalite/gerçekçilik için):** Depo Sorumlusu'nun personele görev ataması (`/gorev-ata`, `/gorevler`), tüm durumlarda tutarlı renkli rozetler (yeşil/turuncu/kırmızı), hareket geçmişini Excel'e (CSV) aktarma, Ana Ekran'ın gerçek bir dashboard'a (bekleyen görev/kritik stok/bekleyen düzeltme/bekleyen transfer kartları) dönüştürülmesi — bkz. `supabase/migrations/0010_gorevler.sql`.
+**Ek özellikler (asgari kapsamın ötesinde, kalite/gerçekçilik için):** Depo Sorumlusu'nun personele görev ataması (`/gorev-ata`, `/gorevler`), tüm durumlarda tutarlı renkli rozetler (yeşil/turuncu/kırmızı), hareket geçmişini Excel'e (CSV) aktarma, Ana Ekran'ın gerçek bir dashboard'a (bekleyen görev/kritik stok/bekleyen düzeltme/bekleyen transfer kartları) dönüştürülmesi — bkz. `supabase/migrations/0010_gorevler.sql`. Ayrıca **Depo Doluluk** ekranı (`/depo-doluluk`) — her rafın kapasitesine göre % doluluk oranını renkli bir çubukla gösterir (bkz. `supabase/migrations/0011_depo_doluluk.sql`).
 
 Kalan: gerçek telefon testi ve öğretim elemanı erişimi (ekip tarafından yapılacak). Geliştirme sırası için bkz. `docs/00-kritik-kurallar-checklist.md`.
 
@@ -26,7 +26,7 @@ cp .env.local.example .env.local   # Supabase Project URL + anon key'i doldurun
 npm run dev
 ```
 
-Veritabanı şeması için `supabase/migrations/` klasöründeki SQL dosyalarını sırasıyla (0001 → 0010) Supabase SQL Editor'de çalıştırın; `supabase/seed.sql` ile örnek veri eklenir, `0009_tekstil_temasi.sql` ile nihai (tekstil hammadde) katalog ve depo/raf isimleri, `0010_gorevler.sql` ile görev atama özelliği uygulanır.
+Veritabanı şeması için `supabase/migrations/` klasöründeki SQL dosyalarını sırasıyla (0001 → 0011) Supabase SQL Editor'de çalıştırın; `supabase/seed.sql` ile örnek veri eklenir, `0009_tekstil_temasi.sql` ile nihai (tekstil hammadde) katalog ve depo/raf isimleri, `0010_gorevler.sql` ile görev atama, `0011_depo_doluluk.sql` ile raf kapasite/doluluk özelliği uygulanır.
 
 > `.env.local` dosyasına **asla** Supabase service role key veya başka bir tam yetkili gizli anahtar konulmaz.
 
