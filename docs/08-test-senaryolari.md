@@ -1,6 +1,6 @@
 # 8. Test ve Doğrulama
 
-> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 29 senaryo kayıt altına alınmıştır.
+> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 33 senaryo kayıt altına alınmıştır.
 >
 > **Not:** Aşağıdaki testlerde geçen ürün kodları (P-1001, P-1003, P-1004 vb.) geliştirme aşamasında kullanılan geçici/genel örnek kataloğa aittir. Proje daha sonra gerçekçilik için **tekstil hammadde deposu** temasına (21 ürün, `HM-001`–`HM-021` kodları) geçirilmiştir (bkz. `supabase/migrations/0009_tekstil_temasi.sql`). Test edilen **iş kuralları ve mekanizmalar** (yetersiz stok kontrolü, depo yetkisi, eşzamanlılık kilidi, idempotency, onay akışları) ürün kataloğundan bağımsızdır ve tema değişikliğinden sonra da aynı şekilde çalıştığı yeniden doğrulanmıştır (örn. `HM-001` ile stok girişi testi: 450→460).
 
@@ -35,6 +35,10 @@
 | T27 | Normal | Atanan personel, kendi görevini tamamlıyor | Kerem Aksoy → kendi görevini tamamla | Başarılı, durum "tamamlandı" olmalı | Başarılı | ✅ |
 | T28 | Normal (UX) | Tek depoya atanmış personel, depo alanının otomatik dolup kilitlenmesi | Kerem Aksoy (yalnızca DEPO-A) → `/transfer` ve `/stok-giris` sayfaları açılıyor | İlgili depo alanı (Transfer: Kaynak depo, Stok Girişi: Hedef depo) `readOnly` ve `DEPO-A` ile önceden dolu olmalı | Her iki sayfada da alan `readOnly` olarak render edildi, değer `DEPO-A` idi | ✅ |
 | T29 | Normal (yetki karşılaştırma) | Depo Sorumlusu için aynı alanların serbest kalması | Elif Karahan (Depo Sorumlusu) → `/transfer` sayfası açılıyor | Kaynak depo alanı serbest bir ComboBox olmalı, `readOnly` görünmemeli | Sayfada `readOnly` özniteliği hiç bulunmadı (serbest seçim) | ✅ |
+| T30 | Normal (UX) | Transfer'de kaynak+hedef rafın ürün kategorisine göre otomatik dolması | Kerem Aksoy (DEPO-A) → `/transfer?urun=HM-001` (elyaf_iplik) | Kaynak raf alanı `DEPO-A/RAF-1 — Elyaf ve İplik Reyonu` ile dolu ve kilitli olmalı | Alan `readOnly`, değer `RAF-1 — Elyaf ve İplik Reyonu` | ✅ |
+| T31 | Normal (UX, farklı kategoriler) | 3 farklı ürün kategorisi için doğru reyonun seçilmesi | `HM-001` (elyaf_iplik), `HM-011` (kumas_kimyasal), `HM-018` (aksesuar) ile Transfer/Stok Girişi/Stok Çıkışı sayfaları | Her biri kendi kategorisine ait reyonu (RAF-1/RAF-2/RAF-3) göstermeli | Üçü de doğru reyonu gösterdi | ✅ |
+| T32 | Normal | Yeni raf kodlarıyla gerçek bir stok hareketi | HM-011, DEPO-A/RAF-2, GİRİŞ +10 | Miktar artmalı, hareket kaydedilmeli | 600→610, `stock_movements` kaydı oluştu | ✅ |
+| T33 | Kötü durum (geçersiz kategori) | `ekle_urun`'a geçersiz kategori verilmesi | `p_category: 'yanlis_kategori'` ile yeni ürün eklenmeye çalışılıyor | Reddedilir | "Geçersiz kategori: yanlis_kategori" ile reddedildi | ✅ |
 
 ## Notlar
 
