@@ -56,12 +56,12 @@ export default async function AnaSayfaPage() {
   } else if (rol === "depo_personeli" && auth.user) {
     const { data: atamalar } = await supabase
       .from("warehouse_assignments")
-      .select("warehouses(code, name)")
+      .select("warehouses(code)")
       .eq("user_id", auth.user.id);
     depoEtiketi = (atamalar ?? [])
       .map((a) => {
-        const depo = a.warehouses as unknown as { code: string; name: string } | null;
-        return depo ? `${depo.code} (${depo.name})` : null;
+        const depo = a.warehouses as unknown as { code: string } | null;
+        return depo?.code ?? null;
       })
       .filter(Boolean)
       .join(", ");
