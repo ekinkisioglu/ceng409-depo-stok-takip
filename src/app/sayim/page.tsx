@@ -3,8 +3,9 @@ import { SayimFormu } from "@/components/sayim-formu";
 import { kendiDepolarimGetir, referansVerileriGetir } from "@/lib/referans-veri";
 
 export default async function SayimPage() {
-  const { urunler, depolar, konumlar, stoklar } = await referansVerileriGetir();
-  const { depoKodlari: kendiDepoKodlari } = await kendiDepolarimGetir();
+  // İkisi de bağımsız olduğundan paralel çekilir.
+  const [{ urunler, depolar, konumlar, stoklar }, { depoKodlari: kendiDepoKodlari }] =
+    await Promise.all([referansVerileriGetir(), kendiDepolarimGetir()]);
 
   return (
     <AppShell title="Sayım" backHref="/ana-sayfa">

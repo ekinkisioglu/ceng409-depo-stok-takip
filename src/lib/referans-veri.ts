@@ -73,21 +73,21 @@ export async function kendiDepolarimGetir() {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { rol: "", depoKodlari: [] as string[] };
 
-  const { data: profil } = await supabase
-    .from("users")
-    .select("role")
-    .eq("id", auth.user.id)
-    .maybeSingle();
+  // Rol ve depo ataması birbirine bağımlı değil (ikisi de sadece
+  // kullanıcı id'sine ihtiyaç duyuyor), bu yüzden paralel çekilir —
+  // sorumlu için atama satırı boş döner, zararsız.
+  const [{ data: profil }, { data: atamalar }] = await Promise.all([
+    supabase.from("users").select("role").eq("id", auth.user.id).maybeSingle(),
+    supabase
+      .from("warehouse_assignments")
+      .select("warehouses(code)")
+      .eq("user_id", auth.user.id),
+  ]);
 
   const rol = profil?.role ?? "";
   if (rol !== "depo_personeli") {
     return { rol, depoKodlari: [] as string[] };
   }
-
-  const { data: atamalar } = await supabase
-    .from("warehouse_assignments")
-    .select("warehouses(code)")
-    .eq("user_id", auth.user.id);
 
   const depoKodlari = (atamalar ?? [])
     .map((a) => (a.warehouses as unknown as { code: string } | null)?.code ?? null)

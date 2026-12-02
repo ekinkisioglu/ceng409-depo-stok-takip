@@ -21,17 +21,23 @@ type BekleyenTransfer = {
 export default async function TransferPage(props: PageProps<"/transfer">) {
   const { urun } = await props.searchParams;
   const supabase = await createClient();
-  const { urunler, depolar, konumlar, stoklar } = await referansVerileriGetir();
-  const { depoKodlari: kendiDepoKodlari } = await kendiDepolarimGetir();
 
-  const { data } = await supabase
-    .from("stock_movements")
-    .select(
-      "id, quantity, products(code, name), source_location_id(code, warehouses(code)), target_location_id(code, warehouses(code))",
-    )
-    .eq("movement_type", "TRANSFER")
-    .eq("status", "beklemede")
-    .order("created_at", { ascending: true });
+  // Üçü de birbirinden bağımsız olduğundan paralel çekilir (ayrı ayrı
+  // await edilirse Supabase'e yapılan her sorgu kendi gecikmesini
+  // ekleyip sayfayı gereksiz yere yavaşlatır).
+  const [{ urunler, depolar, konumlar, stoklar }, { depoKodlari: kendiDepoKodlari }, { data }] =
+    await Promise.all([
+      referansVerileriGetir(),
+      kendiDepolarimGetir(),
+      supabase
+        .from("stock_movements")
+        .select(
+          "id, quantity, products(code, name), source_location_id(code, warehouses(code)), target_location_id(code, warehouses(code))",
+        )
+        .eq("movement_type", "TRANSFER")
+        .eq("status", "beklemede")
+        .order("created_at", { ascending: true }),
+    ]);
 
   const bekleyenler = (data ?? []) as unknown as BekleyenTransfer[];
 

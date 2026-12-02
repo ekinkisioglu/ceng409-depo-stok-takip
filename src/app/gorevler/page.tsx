@@ -18,22 +18,21 @@ export default async function GorevlerPage() {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
 
-  let rol = "";
-  if (auth.user) {
-    const { data: profil } = await supabase
-      .from("users")
-      .select("role")
-      .eq("id", auth.user.id)
-      .maybeSingle();
-    rol = profil?.role ?? "";
-  }
+  // İkisi de bağımsız olduğundan (görev listesi RLS ile zaten doğru
+  // satırlara daraltılıyor) paralel çekilir.
+  const [{ data: profil }, { data }] = await Promise.all([
+    auth.user
+      ? supabase.from("users").select("role").eq("id", auth.user.id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    supabase
+      .from("tasks")
+      .select(
+        "id, title, description, status, assigned_to, products(code, name), warehouses(code, name), assigned_user:assigned_to(full_name)",
+      )
+      .order("created_at", { ascending: false }),
+  ]);
 
-  const { data } = await supabase
-    .from("tasks")
-    .select(
-      "id, title, description, status, assigned_to, products(code, name), warehouses(code, name), assigned_user:assigned_to(full_name)",
-    )
-    .order("created_at", { ascending: false });
+  const rol = profil?.role ?? "";
 
   const gorevler = (data ?? []) as unknown as Gorev[];
 

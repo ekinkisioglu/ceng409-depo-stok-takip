@@ -37,17 +37,26 @@ export default async function AnaSayfaPage() {
   let adSoyad = auth.user?.email ?? "";
   let rol = "";
 
-  if (auth.user) {
-    const { data: profil } = await supabase
-      .from("users")
-      .select("full_name, role")
-      .eq("id", auth.user.id)
-      .maybeSingle();
+  // Profil ve bekleyen görev sayısı birbirinden bağımsız olduğundan
+  // (ikisi de sadece kullanıcı id'sine ihtiyaç duyar) paralel çekilir.
+  const [{ data: profil }, { count: bekleyenGorevSayisi }] = auth.user
+    ? await Promise.all([
+        supabase
+          .from("users")
+          .select("full_name, role")
+          .eq("id", auth.user.id)
+          .maybeSingle(),
+        supabase
+          .from("tasks")
+          .select("id", { count: "exact", head: true })
+          .eq("assigned_to", auth.user.id)
+          .eq("status", "bekliyor"),
+      ])
+    : [{ data: null }, { count: 0 }];
 
-    if (profil) {
-      adSoyad = profil.full_name;
-      rol = profil.role;
-    }
+  if (profil) {
+    adSoyad = profil.full_name;
+    rol = profil.role;
   }
 
   let depoEtiketi = "";
@@ -66,12 +75,6 @@ export default async function AnaSayfaPage() {
       .filter(Boolean)
       .join(", ");
   }
-
-  const { count: bekleyenGorevSayisi } = await supabase
-    .from("tasks")
-    .select("id", { count: "exact", head: true })
-    .eq("assigned_to", auth.user?.id ?? "")
-    .eq("status", "bekliyor");
 
   let kritikStokSayisi = 0;
   let bekleyenDuzeltmeSayisi = 0;
