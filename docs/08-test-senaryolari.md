@@ -1,6 +1,6 @@
 # 8. Test ve Doğrulama
 
-> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 42 senaryo kayıt altına alınmıştır.
+> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 44 senaryo kayıt altına alınmıştır.
 >
 > **Not:** Aşağıdaki testlerde geçen ürün kodları (P-1001, P-1003, P-1004 vb.) geliştirme aşamasında kullanılan geçici/genel örnek kataloğa aittir. Proje daha sonra gerçekçilik için **tekstil hammadde deposu** temasına (21 ürün, `HM-001`–`HM-021` kodları) geçirilmiştir (bkz. `supabase/migrations/0009_tekstil_temasi.sql`). Test edilen **iş kuralları ve mekanizmalar** (yetersiz stok kontrolü, depo yetkisi, eşzamanlılık kilidi, idempotency, onay akışları) ürün kataloğundan bağımsızdır ve tema değişikliğinden sonra da aynı şekilde çalıştığı yeniden doğrulanmıştır (örn. `HM-001` ile stok girişi testi: 450→460).
 
@@ -48,10 +48,12 @@
 | T40 | Normal (veri senkronizasyonu) | Gerçek bir transfer sonrası stok gösteriminin güncellenmesi | HM-018, DEPO-A→DEPO-B, 1 koli transfer edildi (15→14), sayfa yeniden yüklendi | "Kaynak depoda mevcut stok: 14 koli" görünmeli | Doğru güncellenmiş değer (14 koli) görüldü | ✅ |
 | T41 | Normal (yeni özellik) | Depo içi transfer — aynı depoda bir raftan diğerine | HM-001, DEPO-A/RAF-1A → DEPO-A/RAF-1B, 50 kg | Başarılı olmalı (önceden reddediliyordu) | Başarılı; RAF-1A: 410→360, RAF-1B: 0→50 (toplam 410 korundu) | ✅ |
 | T42 | Kötü durum | Kaynak ve hedef olarak tam olarak aynı raf gönderilmesi (backend güvenlik ağı) | `baslat_transfer` RPC'si, aynı depo + aynı raf (RAF-2A) ile doğrudan çağrıldı | Reddedilmeli — Transfer formundaki yeni istemci taraflı kontrol de aynı durumu daha göndermeden yakalar | "Kaynak ve hedef konum aynı olamaz" ile reddedildi | ✅ |
+| T43 | Normal (yeni özellik) | Ürün detay sayfasındaki QR kodun doğru ürüne karşılık gelmesi | HM-001, HM-007, HM-018 ürün sayfalarından QR görseli çekilip bağımsız bir Node.js betiğiyle (jsQR) gerçekten decode edildi | Her QR kendi ürün koduna decode olmalı | Üçü de doğru decode oldu (HM-001→HM-001, HM-007→HM-007, HM-018→HM-018) | ✅ |
+| T44 | Normal (UX) | "Barkod/QR tara" butonunun tüm ilgili ekranlarda bulunması | Transfer, Stok Girişi, Stok Çıkışı, Sayım, Ürün Ara sayfaları | Butonun 5 sayfada da görünmesi gerekir | 5 sayfanın tamamında bulundu | ✅ |
 
 ## Notlar
 
 - **T22/T23**, depo bazlı yetki kısıtının (S9) tek yönlü değil **her iki depo için de simetrik** çalıştığını gösterir — her depoda ayrı bir personel hesabı (DEPO-A: Kerem Aksoy, DEPO-B: Burak Çelik) tanımlanarak test edilmiştir.
 - **T12**, Bölüm 10'da istenen "en az bir eşzamanlılık/çift işlem veya veri tutarlılığı senaryosu" gereksinimini karşılar; test, veritabanı fonksiyonundaki `for update` satır kilidine dayanır (bkz. `supabase/migrations/0003_islem.sql`).
 - AI tarafından üretilen tüm kritik kod (`kayit_stok_hareketi`, `baslat_transfer`, `teslim_al_transfer`, `iptal_transfer`, `kayit_sayim`, `karar_ver_duzeltme`) bu test setiyle doğrulanmıştır.
-- Gerçek telefon/tarayıcı testi: Canlı adres (`https://ceng409-depo-stok-takip.vercel.app`) ekip üyeleri tarafından kendi telefonlarından ayrıca denenmelidir — bu adım Claude tarafından otomatik doğrulanamaz (tarayıcı/cihaz erişimi yok), ekip tarafından teslimden önce yapılmalıdır.
+- Gerçek telefon/tarayıcı testi: Canlı adres (`https://ceng409-depo-stok-takip.vercel.app`) ekip üyeleri tarafından kendi telefonlarından ayrıca denenmelidir — bu adım Claude tarafından otomatik doğrulanamaz (tarayıcı/cihaz erişimi yok), ekip tarafından teslimden önce yapılmalıdır. Bu, özellikle **Barkod/QR Tara** butonunun gerçek bir kamerayla okutma akışı için geçerlidir (T43/T44, QR'nin kendisinin doğruluğunu ve butonun varlığını kanıtlar, ama kamerayla canlı okutmayı değil).
