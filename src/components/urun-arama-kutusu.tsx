@@ -1,14 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { BarkodButonu } from "@/components/barkod-butonu";
 
 type Urun = { id: string; code: string; name: string; unit: string };
 
 export function UrunAramaKutusu({ urunler }: { urunler: Urun[] }) {
+  const router = useRouter();
   const [sorgu, setSorgu] = useState("");
   const [acik, setAcik] = useState(false);
+  const [taramaHatasi, setTaramaHatasi] = useState<string | null>(null);
   const kutuRef = useRef<HTMLDivElement>(null);
+
+  function barkodTarandi(kod: string) {
+    const bulunan = urunler.find((u) => u.code.toLowerCase() === kod.toLowerCase());
+    if (bulunan) {
+      setTaramaHatasi(null);
+      router.push(`/urun/${bulunan.code}`);
+    } else {
+      setTaramaHatasi(`"${kod}" koduna sahip bir ürün bulunamadı.`);
+      setSorgu(kod);
+      setAcik(true);
+    }
+  }
 
   const filtrelenmis = useMemo(() => {
     const s = sorgu.trim().toLowerCase();
@@ -52,7 +68,11 @@ export function UrunAramaKutusu({ urunler }: { urunler: Urun[] }) {
         >
           Ara
         </button>
+        <BarkodButonu onTara={barkodTarandi} />
       </div>
+      {taramaHatasi ? (
+        <p className="mt-1 text-sm text-red-600">{taramaHatasi}</p>
+      ) : null}
 
       {acik ? (
         <ul className="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-zinc-200 bg-white shadow-lg">

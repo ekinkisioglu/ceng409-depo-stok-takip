@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ComboBox } from "@/components/combo-box";
+import { BarkodButonu } from "@/components/barkod-butonu";
 import { createClient } from "@/lib/supabase/client";
 import type { Konum, StokSatiri } from "@/lib/referans-veri";
 
@@ -200,13 +201,18 @@ export function TransferForm({
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Ürün kodu
-        <ComboBox
-          value={form.urun_kodu}
-          onChange={(v) => alanDegisti("urun_kodu", v)}
-          secenekler={urunSecenekleri}
-          placeholder="P-1001"
-          required
-        />
+        <div className="flex gap-2">
+          <div className="flex-1">
+            <ComboBox
+              value={form.urun_kodu}
+              onChange={(v) => alanDegisti("urun_kodu", v)}
+              secenekler={urunSecenekleri}
+              placeholder="P-1001"
+              required
+            />
+          </div>
+          <BarkodButonu onTara={(kod) => alanDegisti("urun_kodu", kod)} />
+        </div>
         {seciliUrunStok !== null ? (
           <span className="text-xs text-zinc-500">
             Kaynak depoda mevcut stok: <b>{seciliUrunStok} {seciliUrunBirimi}</b>

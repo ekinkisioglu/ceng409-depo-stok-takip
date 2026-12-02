@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { createClient } from "@/lib/supabase/server";
+import { urunQrKoduUret } from "@/lib/qr";
 
 export default async function UrunDetayPage(props: PageProps<"/urun/[kod]">) {
   const { kod } = await props.params;
@@ -30,6 +31,8 @@ export default async function UrunDetayPage(props: PageProps<"/urun/[kod]">) {
     .select("quantity, locations(code, name, warehouses(code, name))")
     .eq("product_id", urun.id);
 
+  const qrKodu = await urunQrKoduUret(urun.code);
+
   return (
     <AppShell title={`${urun.code} ${urun.name}`} backHref="/urun-ara">
       <div className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm">
@@ -39,6 +42,19 @@ export default async function UrunDetayPage(props: PageProps<"/urun/[kod]">) {
         <p>
           Kritik Seviye:{" "}
           <span className="font-medium">{urun.critical_level}</span>
+        </p>
+      </div>
+
+      <div className="flex flex-col items-center gap-1 rounded-md border border-zinc-200 bg-white px-4 py-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={qrKodu}
+          alt={`${urun.code} barkod/QR etiketi`}
+          width={140}
+          height={140}
+        />
+        <p className="text-xs text-zinc-400">
+          Raf etiketi — Barkod Tara ile okutulabilir
         </p>
       </div>
 
