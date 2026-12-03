@@ -4,11 +4,11 @@ import { kendiDepolarimGetir, referansVerileriGetir } from "@/lib/referans-veri"
 
 export default async function SayimPage() {
   // İkisi de bağımsız olduğundan paralel çekilir.
-  const [{ urunler, depolar, konumlar, stoklar }, { depoKodlari: kendiDepoKodlari }] =
+  const [{ urunler, depolar, konumlar, stoklar }, { rol, depoKodlari: kendiDepoKodlari }] =
     await Promise.all([referansVerileriGetir(), kendiDepolarimGetir()]);
 
   return (
-    <AppShell title="Sayım" backHref="/ana-sayfa">
+    <AppShell title="Sayım" backHref="/ana-sayfa" rol={rol}>
       <SayimFormu
         urunler={urunler}
         depolar={depolar}

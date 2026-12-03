@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { createClient } from "@/lib/supabase/server";
+import { mevcutKullaniciGetir } from "@/lib/auth-helpers";
 
 const islemler = [
   { href: "/urun-ara", label: "Ürün Ara" },
@@ -32,41 +33,31 @@ function StatKart({ etiket, deger, href }: { etiket: string; deger: number; href
 
 export default async function AnaSayfaPage() {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const { id: kullaniciId, rol } = await mevcutKullaniciGetir();
 
-  let adSoyad = auth.user?.email ?? "";
-  let rol = "";
-
-  // Profil ve bekleyen görev sayısı birbirinden bağımsız olduğundan
+  // Ad soyad ve bekleyen görev sayısı birbirinden bağımsız olduğundan
   // (ikisi de sadece kullanıcı id'sine ihtiyaç duyar) paralel çekilir.
-  const [{ data: profil }, { count: bekleyenGorevSayisi }] = auth.user
+  const [{ data: profil }, { count: bekleyenGorevSayisi }] = kullaniciId
     ? await Promise.all([
-        supabase
-          .from("users")
-          .select("full_name, role")
-          .eq("id", auth.user.id)
-          .maybeSingle(),
+        supabase.from("users").select("full_name").eq("id", kullaniciId).maybeSingle(),
         supabase
           .from("tasks")
           .select("id", { count: "exact", head: true })
-          .eq("assigned_to", auth.user.id)
+          .eq("assigned_to", kullaniciId)
           .eq("status", "bekliyor"),
       ])
     : [{ data: null }, { count: 0 }];
 
-  if (profil) {
-    adSoyad = profil.full_name;
-    rol = profil.role;
-  }
+  const adSoyad = profil?.full_name ?? "";
 
   let depoEtiketi = "";
   if (rol === "depo_sorumlusu") {
     depoEtiketi = "Tüm Depolar";
-  } else if (rol === "depo_personeli" && auth.user) {
+  } else if (rol === "depo_personeli" && kullaniciId) {
     const { data: atamalar } = await supabase
       .from("warehouse_assignments")
       .select("warehouses(code)")
-      .eq("user_id", auth.user.id);
+      .eq("user_id", kullaniciId);
     depoEtiketi = (atamalar ?? [])
       .map((a) => {
         const depo = a.warehouses as unknown as { code: string } | null;
@@ -105,7 +96,7 @@ export default async function AnaSayfaPage() {
   }
 
   return (
-    <AppShell title="Ana Ekran">
+    <AppShell title="Ana Ekran" rol={rol}>
       <p className="text-sm text-zinc-500">
         Merhaba, {adSoyad} — rol:{" "}
         <span className="font-medium">
@@ -119,7 +110,7 @@ export default async function AnaSayfaPage() {
         ) : null}
       </p>
 
-      <div className="flex gap-2">
+      <div className="grid grid-cols-2 gap-2">
         <StatKart etiket="Bekleyen Görevim" deger={bekleyenGorevSayisi ?? 0} href="/gorevler" />
         {rol === "depo_sorumlusu" ? (
           <>

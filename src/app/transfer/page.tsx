@@ -25,7 +25,7 @@ export default async function TransferPage(props: PageProps<"/transfer">) {
   // Üçü de birbirinden bağımsız olduğundan paralel çekilir (ayrı ayrı
   // await edilirse Supabase'e yapılan her sorgu kendi gecikmesini
   // ekleyip sayfayı gereksiz yere yavaşlatır).
-  const [{ urunler, depolar, konumlar, stoklar }, { depoKodlari: kendiDepoKodlari }, { data }] =
+  const [{ urunler, depolar, konumlar, stoklar }, { rol, depoKodlari: kendiDepoKodlari }, { data }] =
     await Promise.all([
       referansVerileriGetir(),
       kendiDepolarimGetir(),
@@ -42,7 +42,7 @@ export default async function TransferPage(props: PageProps<"/transfer">) {
   const bekleyenler = (data ?? []) as unknown as BekleyenTransfer[];
 
   return (
-    <AppShell title="Transfer" backHref="/ana-sayfa">
+    <AppShell title="Transfer" backHref="/ana-sayfa" rol={rol}>
       <TransferForm
         urunKoduBaslangic={typeof urun === "string" ? urun : ""}
         urunler={urunler}

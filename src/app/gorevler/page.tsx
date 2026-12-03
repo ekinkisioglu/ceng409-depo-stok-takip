@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { GorevSatiri } from "@/components/gorev-satiri";
 import { createClient } from "@/lib/supabase/server";
+import { mevcutKullaniciGetir } from "@/lib/auth-helpers";
 
 type Gorev = {
   id: string;
@@ -16,14 +17,11 @@ type Gorev = {
 
 export default async function GorevlerPage() {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
 
   // İkisi de bağımsız olduğundan (görev listesi RLS ile zaten doğru
   // satırlara daraltılıyor) paralel çekilir.
-  const [{ data: profil }, { data }] = await Promise.all([
-    auth.user
-      ? supabase.from("users").select("role").eq("id", auth.user.id).maybeSingle()
-      : Promise.resolve({ data: null }),
+  const [{ id: kullaniciId, rol }, { data }] = await Promise.all([
+    mevcutKullaniciGetir(),
     supabase
       .from("tasks")
       .select(
@@ -32,12 +30,10 @@ export default async function GorevlerPage() {
       .order("created_at", { ascending: false }),
   ]);
 
-  const rol = profil?.role ?? "";
-
   const gorevler = (data ?? []) as unknown as Gorev[];
 
   return (
-    <AppShell title="Görevlerim" backHref="/ana-sayfa">
+    <AppShell title="Görevlerim" backHref="/ana-sayfa" rol={rol}>
       {rol === "depo_sorumlusu" ? (
         <Link
           href="/gorev-ata"
@@ -61,7 +57,7 @@ export default async function GorevlerPage() {
               depoEtiketi={g.warehouses ? `${g.warehouses.code}` : null}
               atananAd={g.assigned_user?.full_name ?? "?"}
               durum={g.status}
-              duzenlenebilir={g.assigned_to === auth.user?.id || rol === "depo_sorumlusu"}
+              duzenlenebilir={g.assigned_to === kullaniciId || rol === "depo_sorumlusu"}
             />
           ))}
         </ul>

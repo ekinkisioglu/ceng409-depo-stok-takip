@@ -42,7 +42,7 @@ export default function UrunEklePage() {
   }
 
   return (
-    <AppShell title="Ürün Ekle" backHref="/yonetim">
+    <AppShell title="Ürün Ekle" backHref="/yonetim" rol="depo_sorumlusu">
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
           Ürün kodu

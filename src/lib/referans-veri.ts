@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { mevcutKullaniciGetir } from "@/lib/auth-helpers";
 
 export type Konum = {
   code: string;
@@ -69,25 +70,20 @@ export async function referansVerileriGetir() {
 // atanmışsa seçim yapmasına gerek kalmaz. Depo Sorumlusu'nda boş döner
 // (kısıtlama uygulanmaz, tüm depolar seçilebilir).
 export async function kendiDepolarimGetir() {
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return { rol: "", depoKodlari: [] as string[] };
-
-  // Rol ve depo ataması birbirine bağımlı değil (ikisi de sadece
-  // kullanıcı id'sine ihtiyaç duyuyor), bu yüzden paralel çekilir —
-  // sorumlu için atama satırı boş döner, zararsız.
-  const [{ data: profil }, { data: atamalar }] = await Promise.all([
-    supabase.from("users").select("role").eq("id", auth.user.id).maybeSingle(),
-    supabase
-      .from("warehouse_assignments")
-      .select("warehouses(code)")
-      .eq("user_id", auth.user.id),
-  ]);
-
-  const rol = profil?.role ?? "";
+  // mevcutKullaniciGetir() cache() ile sarılı olduğundan, bu istek
+  // içinde başka bir yerde zaten çağrıldıysa (örn. sabit menü için)
+  // tekrar Supabase'e gidilmez.
+  const { id, rol } = await mevcutKullaniciGetir();
+  if (!id) return { rol: "", depoKodlari: [] as string[] };
   if (rol !== "depo_personeli") {
     return { rol, depoKodlari: [] as string[] };
   }
+
+  const supabase = await createClient();
+  const { data: atamalar } = await supabase
+    .from("warehouse_assignments")
+    .select("warehouses(code)")
+    .eq("user_id", id);
 
   const depoKodlari = (atamalar ?? [])
     .map((a) => (a.warehouses as unknown as { code: string } | null)?.code ?? null)

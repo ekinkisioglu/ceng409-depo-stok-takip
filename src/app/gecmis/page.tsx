@@ -2,6 +2,7 @@ import { AppShell } from "@/components/app-shell";
 import { DurumRozeti } from "@/components/durum-rozeti";
 import { ExcelAktarButonu } from "@/components/excel-aktar-butonu";
 import { createClient } from "@/lib/supabase/server";
+import { mevcutKullaniciGetir } from "@/lib/auth-helpers";
 
 type Hareket = {
   id: string;
@@ -24,6 +25,7 @@ const TUR_ETIKETI: Record<string, string> = {
 
 export default async function GecmisPage(props: PageProps<"/gecmis">) {
   const { urun, depo, tur } = await props.searchParams;
+  const { rol } = await mevcutKullaniciGetir();
   const supabase = await createClient();
 
   let sorgu = supabase
@@ -59,7 +61,7 @@ export default async function GecmisPage(props: PageProps<"/gecmis">) {
     : hareketler;
 
   return (
-    <AppShell title="Stok Sorgula / Geçmiş" backHref="/ana-sayfa">
+    <AppShell title="Stok Sorgula / Geçmiş" backHref="/ana-sayfa" rol={rol}>
       <form className="flex flex-col gap-2">
         <div className="flex gap-2">
           <input

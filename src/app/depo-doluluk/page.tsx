@@ -1,5 +1,6 @@
 import { AppShell } from "@/components/app-shell";
 import { createClient } from "@/lib/supabase/server";
+import { mevcutKullaniciGetir } from "@/lib/auth-helpers";
 
 type Konum = {
   id: string;
@@ -29,6 +30,7 @@ function doluluk(yuzde: number) {
 }
 
 export default async function DepoDolulukPage() {
+  const { rol } = await mevcutKullaniciGetir();
   const supabase = await createClient();
 
   const [{ data: konumlar, error: konumHata }, { data: stoklar, error: stokHata }] =
@@ -63,7 +65,7 @@ export default async function DepoDolulukPage() {
   }
 
   return (
-    <AppShell title="Depo Doluluk" backHref="/ana-sayfa">
+    <AppShell title="Depo Doluluk" backHref="/ana-sayfa" rol={rol}>
       {konumHata || stokHata ? (
         <p className="text-sm text-red-600">Hata: {(konumHata ?? stokHata)?.message}</p>
       ) : (

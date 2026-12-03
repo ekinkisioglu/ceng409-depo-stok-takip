@@ -45,7 +45,7 @@ export default async function YonetimPage() {
   const bekleyenDuzeltmeler = (duzeltmeler ?? []) as unknown as DuzeltmeTalebi[];
 
   return (
-    <AppShell title="Yönetim Paneli" backHref="/ana-sayfa">
+    <AppShell title="Yönetim Paneli" backHref="/ana-sayfa" rol="depo_sorumlusu">
       <div className="flex flex-col gap-2">
         <div className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm">
           ⚠ Kritik Stok Uyarıları — {kritikStoklar.length}

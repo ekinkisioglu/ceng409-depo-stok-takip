@@ -3,20 +3,24 @@ import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { createClient } from "@/lib/supabase/server";
 import { urunQrKoduUret } from "@/lib/qr";
+import { mevcutKullaniciGetir } from "@/lib/auth-helpers";
 
 export default async function UrunDetayPage(props: PageProps<"/urun/[kod]">) {
   const { kod } = await props.params;
   const supabase = await createClient();
 
-  const { data: urun, error: urunHata } = await supabase
-    .from("products")
-    .select("id, code, name, unit, critical_level")
-    .eq("code", kod)
-    .maybeSingle();
+  const [{ rol }, { data: urun, error: urunHata }] = await Promise.all([
+    mevcutKullaniciGetir(),
+    supabase
+      .from("products")
+      .select("id, code, name, unit, critical_level")
+      .eq("code", kod)
+      .maybeSingle(),
+  ]);
 
   if (urunHata) {
     return (
-      <AppShell title="Ürün" backHref="/urun-ara">
+      <AppShell title="Ürün" backHref="/urun-ara" rol={rol}>
         <p className="text-sm text-red-600">Hata: {urunHata.message}</p>
       </AppShell>
     );
@@ -34,7 +38,7 @@ export default async function UrunDetayPage(props: PageProps<"/urun/[kod]">) {
   const qrKodu = await urunQrKoduUret(urun.code);
 
   return (
-    <AppShell title={`${urun.code} ${urun.name}`} backHref="/urun-ara">
+    <AppShell title={`${urun.code} ${urun.name}`} backHref="/urun-ara" rol={rol}>
       <div className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm">
         <p>
           Birim: <span className="font-medium">{urun.unit}</span>
