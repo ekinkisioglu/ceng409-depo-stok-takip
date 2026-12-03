@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { CikisButonu } from "@/components/cikis-butonu";
 import { YanMenu } from "@/components/yan-menu";
+import { MenuSaglayici } from "@/components/menu-baglami";
+import { MobilMenuButonu } from "@/components/mobil-menu-butonu";
 
 type AppShellProps = {
   title: string;
@@ -25,12 +27,13 @@ export function AppShell({
   // alıyor — başlıkta tekrar göstermeye gerek yok.
   const basliktaCikisGoster = cikisGoster && !menuGoster;
 
-  return (
+  const icerik = (
     <div className="flex flex-1 justify-center">
       <div className="flex w-full max-w-xl">
         {menuGoster ? <YanMenu rol={rol} adSoyad={adSoyad} /> : null}
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex items-center gap-2 border-b border-zinc-200 bg-white px-4 py-3">
+            {menuGoster ? <MobilMenuButonu /> : null}
             {backHref ? (
               <Link
                 href={backHref}
@@ -50,4 +53,6 @@ export function AppShell({
       </div>
     </div>
   );
+
+  return menuGoster ? <MenuSaglayici>{icerik}</MenuSaglayici> : icerik;
 }
