@@ -1,6 +1,6 @@
 # 8. Test ve Doğrulama
 
-> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 53 senaryo kayıt altına alınmıştır.
+> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 54 senaryo kayıt altına alınmıştır.
 >
 > **Not:** Aşağıdaki testlerde geçen ürün kodları (P-1001, P-1003, P-1004 vb.) geliştirme aşamasında kullanılan geçici/genel örnek kataloğa aittir. Proje daha sonra gerçekçilik için **tekstil hammadde deposu** temasına (21 ürün, `HM-001`–`HM-021` kodları) geçirilmiştir (bkz. `supabase/migrations/0009_tekstil_temasi.sql`). Test edilen **iş kuralları ve mekanizmalar** (yetersiz stok kontrolü, depo yetkisi, eşzamanlılık kilidi, idempotency, onay akışları) ürün kataloğundan bağımsızdır ve tema değişikliğinden sonra da aynı şekilde çalıştığı yeniden doğrulanmıştır (örn. `HM-001` ile stok girişi testi: 450→460).
 
@@ -59,6 +59,7 @@
 | T51 | Normal (UX, sol menü alt bilgi) | Sol menünün altında doğru kullanıcı adı/rol rozeti ve çalışan bir "Çıkış Yap" butonu olması | Her iki hesap için `/ana-sayfa` açıldı | Kendi adı + doğru rol rozeti görünmeli | Gerçek tarayıcı ekran görüntüsünde doğrulandı ("Elif Karahan / Depo Sorumlusu", "Kerem Aksoy / Depo Personeli") | ✅ |
 | T52 | Normal (UX, responsive) | Mobil genişlikte (390px) menünün gizli başlayıp ☰ ile açılması, masaüstü genişlikte (1280px) her zaman görünmesi | `/ana-sayfa` üç durumda açıldı: mobil kapalı, mobil açık, masaüstü | Mobilde kapalıyken menü görünmemeli, açılınca karartılmış arka planla çekmece gelmeli; masaüstünde her zaman görünmeli, ☰ hiç çıkmamalı | Üç durum da gerçek tarayıcı ekran görüntüsünde doğrulandı | ✅ |
 | T53 | Normal (UX, taşma önleme) | Menünün altındaki kullanıcı bilgisi/çıkış butonunun ekranın altında (sayfanın değil) sabit kalması | Uzun bir dashboard sayfasında (`/ana-sayfa`, sorumlu) hem mobil hem masaüstü genişlikte kontrol edildi | Alt bilgi her iki genişlikte de viewport'un altında, kaydırmaya gerek kalmadan görünmeli | Her iki genişlikte de doğru konumda görüldü | ✅ |
+| T54 | Normal (UX, responsive) | Geri okunun mobilde gizlenip masaüstünde kalması | `/transfer` hem mobil (390px) hem masaüstü (1280px) genişlikte açıldı | Mobilde geri oku görünmemeli (sadece ☰ + başlık); masaüstünde görünmeli | Her iki genişlikte de doğru davranış gözlendi | ✅ |
 
 ## Notlar
 

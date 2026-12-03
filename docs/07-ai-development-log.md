@@ -233,3 +233,11 @@
 - **AI çıktısı:** `YanMenu`, Tailwind'in `md:` breakpoint'iyle responsive hale getirildi: mobilde (`fixed` + `-translate-x-full`/`translate-x-0` geçişi) soldan kayan, karartılmış bir arka planla açılan bir çekmece; masaüstünde (`md:sticky md:translate-x-0`) her zaman görünen dar bir sidebar. Açık/kapalı durumu üstteki yeni `MobilMenuButonu` (yalnızca mobilde görünen ☰) ile menünün kendisi arasında paylaşmak için küçük bir React context (`MenuSaglayici`) eklendi. "Çok altta kalma" sorunu, menüyü hem mobilde hem masaüstünde viewport yüksekliğine sabitleyerek (`h-screen`/`inset-y-0`) çözüldü — kullanıcı bilgisi ve "Çıkış Yap" butonu artık sayfanın değil, ekranın altında, kaydırmaya gerek kalmadan duruyor.
 - **Ekip kararı:** Kabul edildi.
 - **Doğrulama:** Gerçek bir tarayıcıyla (Playwright) üç genişlikte test edildi: mobil (390px) kapalı halde menü tamamen gizli ve içerik tam genişlikte; mobil açık halde çekmece + karartılmış arka plan + alt bilgi ekranın tam altında; masaüstü (1280px) genişlikte menü her zaman görünür, hamburger hiç yok, alt bilgi yine ekranın altında sabit. Transfer formunun mobil genişlikte (barkod butonu dahil) bozulmadan çalıştığı ayrıca doğrulandı. Yetki kontrolünün değişmediği yeniden doğrulandı (personel 307, sorumlu 200). `npm run lint` ve `npm run build` temiz geçti.
+
+## Kayıt 30 — Mobilde geri okunu kaldırma
+
+- **Araç / amaç:** Claude — kullanıcı, mobil genişlikte başlıktaki geri okunun (←) kaldırılmasını istedi.
+- **İstem özeti:** Mobilde sol menü zaten bir çekmece olarak her sayfaya tek dokunuşla erişim sağladığından, ayrıca bir geri okunun gereksiz hale geldiği değerlendirildi.
+- **AI çıktısı:** `AppShell`'deki geri oku bağlantısı, yalnızca sol menü gösterilen sayfalarda mobil genişlikte gizlenecek şekilde güncellendi (`hidden md:inline`); menü gösterilmeyen sayfalarda (giriş/kayıt ol) geri oku her genişlikte kalmaya devam ediyor, çünkü orada başka bir navigasyon yok.
+- **Ekip kararı:** Kabul edildi.
+- **Doğrulama:** Gerçek bir tarayıcıyla (Playwright) Transfer sayfası hem mobil (390px — geri oku yok, sadece ☰ ve başlık) hem masaüstü (1280px — geri oku duruyor) genişlikte karşılaştırılarak doğrulandı. `npm run lint` ve `npm run build` temiz geçti.
