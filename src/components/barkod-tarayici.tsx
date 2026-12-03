@@ -45,7 +45,7 @@ export function BarkodTarayici({ onTara, onKapat }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80 p-4">
       <div className="flex w-full max-w-sm flex-col gap-3 rounded-md bg-white p-4">
-        <p className="text-sm font-medium text-zinc-700">
+        <p className="text-sm font-medium text-slate-700">
           Ürünün barkod/QR kodunu kameraya gösterin
         </p>
         <video ref={videoRef} className="w-full rounded-md bg-black" muted />
@@ -53,7 +53,7 @@ export function BarkodTarayici({ onTara, onKapat }: Props) {
         <button
           type="button"
           onClick={onKapat}
-          className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-semibold text-zinc-700"
+          className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700"
         >
           Vazgeç
         </button>

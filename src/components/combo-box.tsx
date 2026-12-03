@@ -51,7 +51,7 @@ export function ComboBox({
         }}
         onFocus={() => setAcik(true)}
         placeholder={placeholder}
-        className={`w-full rounded-md border border-zinc-300 py-2 text-sm ${value ? "pr-8 pl-3" : "px-3"}`}
+        className={`w-full rounded-md border border-slate-300 py-2 text-sm ${value ? "pr-8 pl-3" : "px-3"}`}
       />
       {value ? (
         <button
@@ -61,16 +61,16 @@ export function ComboBox({
             setAcik(false);
           }}
           aria-label="Temizle"
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-base leading-none text-zinc-400 hover:text-zinc-600"
+          className="absolute right-2 top-1/2 -translate-y-1/2 text-base leading-none text-slate-400 hover:text-slate-600"
         >
           ×
         </button>
       ) : null}
 
       {acik ? (
-        <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-zinc-200 bg-white shadow-lg">
+        <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-slate-200 bg-white shadow-lg">
           {filtrelenmis.length === 0 ? (
-            <li className="px-3 py-2 text-sm text-zinc-500">Eşleşme yok</li>
+            <li className="px-3 py-2 text-sm text-slate-500">Eşleşme yok</li>
           ) : (
             filtrelenmis.map((o) => (
               <li key={o.value}>
@@ -81,7 +81,7 @@ export function ComboBox({
                     onChange(o.value);
                     setAcik(false);
                   }}
-                  className="block w-full border-b border-zinc-100 px-3 py-2 text-left text-sm last:border-b-0 hover:bg-zinc-50"
+                  className="block w-full border-b border-slate-100 px-3 py-2 text-left text-sm last:border-b-0 hover:bg-slate-50"
                 >
                   {o.label}
                 </button>

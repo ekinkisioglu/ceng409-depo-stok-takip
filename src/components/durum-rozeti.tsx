@@ -20,7 +20,7 @@ const ETIKETLER: Record<string, string> = {
 };
 
 export function DurumRozeti({ durum }: { durum: string }) {
-  const renk = RENKLER[durum] ?? "bg-zinc-100 text-zinc-700";
+  const renk = RENKLER[durum] ?? "bg-slate-100 text-slate-700";
   const etiket = ETIKETLER[durum] ?? durum;
 
   return (

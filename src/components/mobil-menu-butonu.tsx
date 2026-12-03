@@ -9,7 +9,7 @@ export function MobilMenuButonu() {
       type="button"
       onClick={ac}
       aria-label="Menü"
-      className="text-xl leading-none text-zinc-700 md:hidden"
+      className="text-xl leading-none text-slate-700 md:hidden"
     >
       ☰
     </button>

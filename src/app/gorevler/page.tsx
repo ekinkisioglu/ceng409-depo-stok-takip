@@ -37,14 +37,14 @@ export default async function GorevlerPage() {
       {rol === "depo_sorumlusu" ? (
         <Link
           href="/gorev-ata"
-          className="rounded-md border border-zinc-300 bg-zinc-100 px-4 py-3 text-center text-sm font-medium text-zinc-900"
+          className="rounded-md border border-slate-300 bg-slate-100 px-4 py-3 text-center text-sm font-medium text-slate-900"
         >
           + Yeni Görev Ata
         </Link>
       ) : null}
 
       {gorevler.length === 0 ? (
-        <p className="text-sm text-zinc-500">Görev bulunamadı.</p>
+        <p className="text-sm text-slate-500">Görev bulunamadı.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {gorevler.map((g) => (

@@ -39,7 +39,7 @@ export default async function UrunDetayPage(props: PageProps<"/urun/[kod]">) {
 
   return (
     <AppShell title={`${urun.code} ${urun.name}`} backHref="/urun-ara" rol={rol} adSoyad={adSoyad}>
-      <div className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm">
+      <div className="rounded-md border border-slate-200 bg-white px-4 py-3 shadow-sm text-sm">
         <p>
           Birim: <span className="font-medium">{urun.unit}</span>
         </p>
@@ -49,7 +49,7 @@ export default async function UrunDetayPage(props: PageProps<"/urun/[kod]">) {
         </p>
       </div>
 
-      <div className="flex flex-col items-center gap-1 rounded-md border border-zinc-200 bg-white px-4 py-3">
+      <div className="flex flex-col items-center gap-1 rounded-md border border-slate-200 bg-white px-4 py-3 shadow-sm">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={qrKodu}
@@ -57,7 +57,7 @@ export default async function UrunDetayPage(props: PageProps<"/urun/[kod]">) {
           width={140}
           height={140}
         />
-        <p className="text-xs text-zinc-400">
+        <p className="text-xs text-slate-400">
           Raf etiketi — Barkod Tara ile okutulabilir
         </p>
       </div>
@@ -76,7 +76,7 @@ export default async function UrunDetayPage(props: PageProps<"/urun/[kod]">) {
             return (
               <li
                 key={i}
-                className="flex items-center justify-between rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm"
+                className="flex items-center justify-between rounded-md border border-slate-200 bg-white px-4 py-3 shadow-sm text-sm"
               >
                 <span>
                   {konum?.warehouses?.name ?? "?"} / {konum?.name ?? "?"}
@@ -89,7 +89,7 @@ export default async function UrunDetayPage(props: PageProps<"/urun/[kod]">) {
             );
           })}
           {(stoklar ?? []).length === 0 ? (
-            <li className="text-sm text-zinc-500">
+            <li className="text-sm text-slate-500">
               Bu ürün için henüz stok kaydı yok.
             </li>
           ) : null}
@@ -99,24 +99,24 @@ export default async function UrunDetayPage(props: PageProps<"/urun/[kod]">) {
       <div className="flex gap-2">
         <Link
           href={`/stok-giris?urun=${urun.code}`}
-          className="flex-1 rounded-md bg-zinc-900 px-4 py-2 text-center text-sm font-semibold text-white"
+          className="flex-1 rounded-md bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-center text-sm font-semibold text-white"
         >
           Giriş
         </Link>
         <Link
           href={`/stok-cikis?urun=${urun.code}`}
-          className="flex-1 rounded-md bg-zinc-900 px-4 py-2 text-center text-sm font-semibold text-white"
+          className="flex-1 rounded-md bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-center text-sm font-semibold text-white"
         >
           Çıkış
         </Link>
         <Link
           href={`/transfer?urun=${urun.code}`}
-          className="flex-1 rounded-md bg-zinc-900 px-4 py-2 text-center text-sm font-semibold text-white"
+          className="flex-1 rounded-md bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-center text-sm font-semibold text-white"
         >
           Transfer
         </Link>
       </div>
-      <Link href="/urun-ara" className="text-sm text-zinc-500 underline">
+      <Link href="/urun-ara" className="text-sm text-slate-500 underline">
         Aramaya dön
       </Link>
     </AppShell>

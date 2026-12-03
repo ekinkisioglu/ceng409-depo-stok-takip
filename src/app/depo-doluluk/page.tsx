@@ -80,11 +80,11 @@ export default async function DepoDolulukPage() {
 
             return (
               <section key={kod} className="flex flex-col gap-2">
-                <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3">
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-sm font-semibold text-zinc-900">{ad}</h2>
-                      <p className="text-xs text-zinc-500">
+                      <h2 className="text-sm font-semibold text-slate-900">{ad}</h2>
+                      <p className="text-xs text-slate-500">
                         {kod} · {depoRaflari.length} raf
                         {kritikSayisi > 0 ? (
                           <span className="text-red-600"> · {kritikSayisi} kritik</span>
@@ -93,7 +93,7 @@ export default async function DepoDolulukPage() {
                     </div>
                     <span className={`text-xl font-bold ${genelRenk.metin}`}>%{genelYuzde}</span>
                   </div>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-200">
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
                     <div
                       className={`h-full rounded-full ${genelRenk.bar}`}
                       style={{ width: `${genelYuzde}%` }}
@@ -107,10 +107,10 @@ export default async function DepoDolulukPage() {
                     return (
                       <div
                         key={r.id}
-                        className="flex flex-col gap-1.5 rounded-lg border border-zinc-200 bg-white p-2.5"
+                        className="flex flex-col gap-1.5 rounded-lg border border-slate-200 bg-white p-2.5"
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className="truncate text-xs font-medium text-zinc-500">
+                          <span className="truncate text-xs font-medium text-slate-500">
                             {KATEGORI_IKON[r.category] ?? "📦"} {r.code}
                           </span>
                           <span
@@ -119,16 +119,16 @@ export default async function DepoDolulukPage() {
                             %{r.yuzde}
                           </span>
                         </div>
-                        <p className="truncate text-xs text-zinc-700" title={r.name}>
+                        <p className="truncate text-xs text-slate-700" title={r.name}>
                           {r.name}
                         </p>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                           <div
                             className={`h-full rounded-full ${renk.bar}`}
                             style={{ width: `${r.yuzde}%` }}
                           />
                         </div>
-                        <p className="text-[10px] text-zinc-400">
+                        <p className="text-[10px] text-slate-400">
                           {r.toplam} / {r.capacity}
                         </p>
                       </div>
@@ -140,7 +140,7 @@ export default async function DepoDolulukPage() {
           })}
         </div>
       )}
-      <p className="text-xs text-zinc-400">
+      <p className="text-xs text-slate-400">
         Not: Farklı ölçü birimleri (kg/koli) aynı rafta karışık olsa da ham
         miktar üzerinden basitleştirilmiş bir doluluk göstergesidir; kesin
         hacim/ağırlık hesaplaması değildir.

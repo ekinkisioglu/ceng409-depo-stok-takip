@@ -13,7 +13,7 @@ export function BarkodButonu({ onTara }: { onTara: (kod: string) => void }) {
         onClick={() => setAcik(true)}
         title="Barkod/QR tara"
         aria-label="Barkod/QR tara"
-        className="shrink-0 rounded-md border border-zinc-300 px-3 py-2 text-sm"
+        className="shrink-0 rounded-md border border-slate-300 px-3 py-2 text-sm"
       >
         📷
       </button>

@@ -85,7 +85,7 @@ export function UrunAramaKutusu({ urunler }: { urunler: Urun[] }) {
               }
             }}
             placeholder="Kod veya ad ara..."
-            className={`w-full rounded-md border border-zinc-300 py-2 text-sm ${sorgu ? "pr-8 pl-3" : "px-3"}`}
+            className={`w-full rounded-md border border-slate-300 py-2 text-sm ${sorgu ? "pr-8 pl-3" : "px-3"}`}
           />
           {sorgu ? (
             <button
@@ -95,7 +95,7 @@ export function UrunAramaKutusu({ urunler }: { urunler: Urun[] }) {
                 setTaramaHatasi(null);
               }}
               aria-label="Temizle"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-base leading-none text-zinc-400 hover:text-zinc-600"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-base leading-none text-slate-400 hover:text-slate-600"
             >
               ×
             </button>
@@ -104,7 +104,7 @@ export function UrunAramaKutusu({ urunler }: { urunler: Urun[] }) {
         <button
           type="button"
           onClick={araTiklandi}
-          className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white"
+          className="rounded-md bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-semibold text-white"
         >
           Ara
         </button>
@@ -115,9 +115,9 @@ export function UrunAramaKutusu({ urunler }: { urunler: Urun[] }) {
       ) : null}
 
       {acik ? (
-        <ul className="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-zinc-200 bg-white shadow-lg">
+        <ul className="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-slate-200 bg-white shadow-lg">
           {filtrelenmis.length === 0 ? (
-            <li className="px-4 py-3 text-sm text-zinc-500">
+            <li className="px-4 py-3 text-sm text-slate-500">
               Ürün bulunamadı. Kodu/adı kontrol edin.
             </li>
           ) : (
@@ -130,12 +130,12 @@ export function UrunAramaKutusu({ urunler }: { urunler: Urun[] }) {
                     setSorgu(urun.code);
                     setAcik(false);
                   }}
-                  className="flex w-full items-center justify-between border-b border-zinc-100 px-4 py-2.5 text-left text-sm last:border-b-0 hover:bg-zinc-50"
+                  className="flex w-full items-center justify-between border-b border-slate-100 px-4 py-2.5 text-left text-sm last:border-b-0 hover:bg-slate-50"
                 >
                   <span>
                     {urun.code} — {urun.name}
                   </span>
-                  <span className="text-zinc-400">{urun.unit}</span>
+                  <span className="text-slate-400">{urun.unit}</span>
                 </button>
               </li>
             ))

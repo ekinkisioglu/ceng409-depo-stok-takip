@@ -60,11 +60,11 @@ function StatKart({
   return (
     <Link
       href={href}
-      className={`flex flex-col gap-1 rounded-lg border-t-4 border-x border-b border-zinc-200 bg-white p-3 ${renk}`}
+      className={`flex flex-col gap-1 rounded-lg border-t-4 border-x border-b border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${renk}`}
     >
       <span className="text-lg">{ikon}</span>
-      <span className="text-xl font-bold text-zinc-900">{deger}</span>
-      <span className="text-[11px] text-zinc-500">{etiket}</span>
+      <span className="text-xl font-bold text-slate-900">{deger}</span>
+      <span className="text-[11px] text-slate-500">{etiket}</span>
     </Link>
   );
 }
@@ -73,11 +73,11 @@ function ModulKart({ href, ikon, baslik, aciklama }: Modul) {
   return (
     <Link
       href={href}
-      className="flex flex-col gap-1 rounded-lg border border-zinc-200 bg-white p-3"
+      className="flex flex-col gap-1 rounded-lg border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md"
     >
       <span className="text-lg">{ikon}</span>
-      <span className="text-sm font-semibold text-zinc-900">{baslik}</span>
-      <span className="text-[11px] text-zinc-500">{aciklama}</span>
+      <span className="text-sm font-semibold text-slate-900">{baslik}</span>
+      <span className="text-[11px] text-slate-500">{aciklama}</span>
     </Link>
   );
 }
@@ -155,15 +155,15 @@ export default async function AnaSayfaPage() {
 
   return (
     <AppShell title="Ana Ekran" rol={rol} adSoyad={adSoyad}>
-      <div>
-        <h2 className="text-lg font-bold text-zinc-900">Dashboard</h2>
-        <p className="text-sm text-zinc-500">
+      <div className="rounded-lg bg-gradient-to-r from-indigo-600 to-indigo-500 p-4 text-white shadow-sm">
+        <h2 className="text-lg font-bold">Dashboard</h2>
+        <p className="text-sm text-indigo-100">
           Hoş geldin, {adSoyad} — rol:{" "}
-          <span className="font-medium">{ROL_ETIKETI[rol] ?? "bilinmiyor"}</span>
+          <span className="font-medium text-white">{ROL_ETIKETI[rol] ?? "bilinmiyor"}</span>
           {depoEtiketi ? (
             <>
               {" "}
-              — depo: <span className="font-medium">{depoEtiketi}</span>
+              — depo: <span className="font-medium text-white">{depoEtiketi}</span>
             </>
           ) : null}
         </p>
@@ -212,7 +212,7 @@ export default async function AnaSayfaPage() {
       </div>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold text-zinc-700">⚡ Modüller / Hızlı Erişim</h2>
+        <h2 className="text-sm font-semibold text-slate-700">⚡ Modüller / Hızlı Erişim</h2>
         <div className="grid grid-cols-2 gap-2">
           {moduller.map((m) => (
             <ModulKart key={m.href} {...m} />
@@ -222,19 +222,19 @@ export default async function AnaSayfaPage() {
 
       <section className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-zinc-700">Son Hareketler</h2>
-          <Link href="/gecmis" className="text-xs text-zinc-500 underline">
+          <h2 className="text-sm font-semibold text-slate-700">Son Hareketler</h2>
+          <Link href="/gecmis" className="text-xs text-slate-500 underline">
             Tümünü gör
           </Link>
         </div>
         {sonHareketler.length === 0 ? (
-          <p className="text-sm text-zinc-500">Henüz hareket yok.</p>
+          <p className="text-sm text-slate-500">Henüz hareket yok.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {sonHareketler.map((h) => (
               <li
                 key={h.id}
-                className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm"
+                className="rounded-md border border-slate-200 bg-white px-4 py-3 shadow-sm text-sm"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-medium">
@@ -242,7 +242,7 @@ export default async function AnaSayfaPage() {
                   </span>
                   <DurumRozeti durum={h.status} />
                 </div>
-                <div className="text-zinc-500">
+                <div className="text-slate-500">
                   {h.products?.code} {h.products?.name}
                 </div>
               </li>

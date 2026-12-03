@@ -51,32 +51,32 @@ export default function KayitOlPage() {
   return (
     <AppShell title="Kayıt Ol" backHref="/" cikisGoster={false} menuGoster={false}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+        <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
           Ad Soyad
           <input
             type="text"
             name="ad_soyad"
             required
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+            className="rounded-md border border-slate-300 px-3 py-2 text-sm"
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+        <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
           E-posta
           <input
             type="email"
             name="email"
             required
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+            className="rounded-md border border-slate-300 px-3 py-2 text-sm"
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+        <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
           Şifre
           <input
             type="password"
             name="password"
             required
             minLength={6}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+            className="rounded-md border border-slate-300 px-3 py-2 text-sm"
           />
         </label>
 
@@ -85,7 +85,7 @@ export default function KayitOlPage() {
         <button
           type="submit"
           disabled={yukleniyor}
-          className="mt-2 rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="mt-2 rounded-md bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
           {yukleniyor ? "Kaydediliyor..." : "Kayıt Ol"}
         </button>

@@ -70,7 +70,7 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Görev başlığı
         <input
           type="text"
@@ -78,19 +78,19 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
           placeholder="Örn: HM-007'den 50 kg DEPO-B'ye transfer et"
           value={baslik}
           onChange={(e) => setBaslik(e.target.value)}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Açıklama (opsiyonel)
         <input
           type="text"
           value={aciklama}
           onChange={(e) => setAciklama(e.target.value)}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Atanacak personel
         <ComboBox
           value={personelEmail}
@@ -100,7 +100,7 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
           required
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         İlgili ürün (opsiyonel)
         <ComboBox
           value={urunKodu}
@@ -109,7 +109,7 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
           placeholder="P-1001"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         İlgili depo (opsiyonel)
         <ComboBox
           value={depoKodu}
@@ -125,7 +125,7 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
       <button
         type="submit"
         disabled={yukleniyor}
-        className="mt-2 rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+        className="mt-2 rounded-md bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
       >
         {yukleniyor ? "Atanıyor..." : "Görevi Ata"}
       </button>

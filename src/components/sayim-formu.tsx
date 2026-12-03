@@ -133,7 +133,7 @@ export function SayimFormu({ urunler, depolar, konumlar, stoklar, kendiDepoKodla
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Ürün kodu
         <div className="flex gap-2">
           <div className="flex-1">
@@ -148,14 +148,14 @@ export function SayimFormu({ urunler, depolar, konumlar, stoklar, kendiDepoKodla
           <BarkodButonu onTara={(kod) => alanDegisti("urun_kodu", kod)} />
         </div>
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Depo kodu
         {depoSinirli && kendiDepoKodlari.length === 1 ? (
           <input
             type="text"
             value={form.depo_kodu}
             readOnly
-            className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
+            className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500"
           />
         ) : (
           <ComboBox
@@ -167,7 +167,7 @@ export function SayimFormu({ urunler, depolar, konumlar, stoklar, kendiDepoKodla
           />
         )}
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Raf kodu
         {uygunRaflar.length <= 1 ? (
           <input
@@ -175,7 +175,7 @@ export function SayimFormu({ urunler, depolar, konumlar, stoklar, kendiDepoKodla
             value={seciliRaf ? `${seciliRaf.code} — ${seciliRaf.name}` : ""}
             readOnly
             placeholder="Önce ürün ve depo seçin"
-            className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
+            className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500"
           />
         ) : (
           <ComboBox
@@ -187,7 +187,7 @@ export function SayimFormu({ urunler, depolar, konumlar, stoklar, kendiDepoKodla
           />
         )}
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Fiziksel sayım miktarı
         <input
           type="number"
@@ -196,16 +196,16 @@ export function SayimFormu({ urunler, depolar, konumlar, stoklar, kendiDepoKodla
           required
           value={form.miktar}
           onChange={(e) => alanDegisti("miktar", e.target.value)}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Not (opsiyonel)
         <input
           type="text"
           value={form.not}
           onChange={(e) => alanDegisti("not", e.target.value)}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
         />
       </label>
 
@@ -215,7 +215,7 @@ export function SayimFormu({ urunler, depolar, konumlar, stoklar, kendiDepoKodla
       <button
         type="submit"
         disabled={yukleniyor}
-        className="mt-2 rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+        className="mt-2 rounded-md bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
       >
         {yukleniyor ? "Kaydediliyor..." : "Sayımı Kaydet"}
       </button>

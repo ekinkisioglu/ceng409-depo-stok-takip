@@ -80,7 +80,7 @@ export default async function GecmisPage(props: PageProps<"/gecmis">) {
           <select
             name="tur"
             defaultValue={typeof tur === "string" ? tur : ""}
-            className="flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm"
+            className="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm"
           >
             <option value="">Tüm türler</option>
             <option value="GIRIS">Giriş</option>
@@ -90,7 +90,7 @@ export default async function GecmisPage(props: PageProps<"/gecmis">) {
           </select>
           <button
             type="submit"
-            className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white"
+            className="rounded-md bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-semibold text-white"
           >
             Filtrele
           </button>
@@ -117,24 +117,24 @@ export default async function GecmisPage(props: PageProps<"/gecmis">) {
       />
 
       {filtrelenmis.length === 0 ? (
-        <p className="text-sm text-zinc-500">Kayıt bulunamadı.</p>
+        <p className="text-sm text-slate-500">Kayıt bulunamadı.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {filtrelenmis.map((h) => (
             <li
               key={h.id}
-              className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm"
+              className="rounded-md border border-slate-200 bg-white px-4 py-3 shadow-sm text-sm"
             >
               <div className="flex justify-between">
                 <span className="font-medium">
                   {TUR_ETIKETI[h.movement_type] ?? h.movement_type} —{" "}
                   {h.quantity}
                 </span>
-                <span className="text-zinc-400">
+                <span className="text-slate-400">
                   {new Date(h.created_at).toLocaleString("tr-TR")}
                 </span>
               </div>
-              <div className="text-zinc-600">
+              <div className="text-slate-600">
                 {h.products?.code} {h.products?.name}
                 {h.source_location_id
                   ? ` · ${h.source_location_id.warehouses?.code}/${h.source_location_id.code}`
@@ -143,7 +143,7 @@ export default async function GecmisPage(props: PageProps<"/gecmis">) {
                   ? ` → ${h.target_location_id.warehouses?.code}/${h.target_location_id.code}`
                   : ""}
               </div>
-              <div className="flex items-center justify-between text-zinc-400">
+              <div className="flex items-center justify-between text-slate-400">
                 <span>{h.users?.full_name ?? "?"}</span>
                 <DurumRozeti durum={h.status} />
               </div>

@@ -28,27 +28,27 @@ export function AppShell({
   const basliktaCikisGoster = cikisGoster && !menuGoster;
 
   const icerik = (
-    <div className="flex flex-1 justify-center">
-      <div className="flex w-full max-w-xl md:max-w-4xl">
+    <div className="flex flex-1 justify-center md:py-4">
+      <div className="flex w-full max-w-xl overflow-hidden bg-white md:max-w-4xl md:rounded-xl md:border md:border-slate-200 md:shadow-sm">
         {menuGoster ? <YanMenu rol={rol} adSoyad={adSoyad} /> : null}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center gap-2 border-b border-zinc-200 bg-white px-4 py-3">
+          <header className="flex items-center gap-2 border-b border-slate-200 bg-gradient-to-r from-white to-indigo-50/60 px-4 py-3">
             {menuGoster ? <MobilMenuButonu /> : null}
             {backHref ? (
               <Link
                 href={backHref}
-                className={`text-lg text-zinc-500 ${menuGoster ? "hidden md:inline" : ""}`}
+                className={`text-lg text-slate-500 ${menuGoster ? "hidden md:inline" : ""}`}
                 aria-label="Geri"
               >
                 ←
               </Link>
             ) : null}
-            <h1 className="flex-1 truncate text-base font-semibold text-zinc-900">
+            <h1 className="flex-1 truncate text-base font-semibold text-slate-900">
               {title}
             </h1>
             {basliktaCikisGoster ? <CikisButonu /> : null}
           </header>
-          <main className="flex flex-1 flex-col gap-4 p-4">{children}</main>
+          <main className="flex flex-1 flex-col gap-4 bg-slate-50/60 p-4">{children}</main>
         </div>
       </div>
     </div>

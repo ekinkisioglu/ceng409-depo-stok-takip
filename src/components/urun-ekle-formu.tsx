@@ -42,43 +42,43 @@ export function UrunEkleFormu() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Ürün kodu
         <input
           type="text"
           name="kod"
           placeholder="P-1004"
           required
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Ürün adı
         <input
           type="text"
           name="ad"
           required
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Ölçü birimi
         <select
           name="birim"
           required
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
         >
           <option value="adet">Adet</option>
           <option value="koli">Koli</option>
           <option value="kg">Kg</option>
         </select>
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Kategori (hangi reyona yerleştirilecek)
         <select
           name="kategori"
           required
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
         >
           <option value="elyaf">Elyaf</option>
           <option value="iplik">İplik</option>
@@ -87,7 +87,7 @@ export function UrunEkleFormu() {
           <option value="aksesuar">Aksesuar</option>
         </select>
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Kritik stok seviyesi
         <input
           type="number"
@@ -96,7 +96,7 @@ export function UrunEkleFormu() {
           step="any"
           defaultValue={0}
           required
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
         />
       </label>
 
@@ -106,7 +106,7 @@ export function UrunEkleFormu() {
       <button
         type="submit"
         disabled={yukleniyor}
-        className="mt-2 rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+        className="mt-2 rounded-md bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
       >
         {yukleniyor ? "Kaydediliyor..." : "Ürünü Kaydet"}
       </button>

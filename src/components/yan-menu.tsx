@@ -45,10 +45,16 @@ export function YanMenu({ rol, adSoyad }: { rol: string; adSoyad: string }) {
       />
 
       <nav
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-zinc-200 bg-zinc-50 transition-transform duration-200 md:sticky md:top-0 md:h-screen md:w-60 md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-50 transition-transform duration-200 md:sticky md:top-0 md:h-screen md:w-60 md:translate-x-0 ${
           acik ? "translate-x-0" : "-translate-x-full"
         }`}
       >
+        <div className="flex shrink-0 items-center gap-2 border-b border-slate-200 px-3 py-3">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-sm">
+            📦
+          </span>
+          <span className="text-sm font-semibold text-slate-900">Depo Takip</span>
+        </div>
         <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
           {ogeler.map((o) => {
             const aktif = pathname === o.href;
@@ -58,7 +64,7 @@ export function YanMenu({ rol, adSoyad }: { rol: string; adSoyad: string }) {
                 href={o.href}
                 onClick={kapat}
                 className={`rounded-md px-3 py-2.5 text-sm font-medium leading-tight ${
-                  aktif ? "bg-zinc-900 text-white" : "text-zinc-700 hover:bg-zinc-200"
+                  aktif ? "bg-indigo-600 hover:bg-indigo-700 text-white" : "text-slate-700 hover:bg-slate-200"
                 }`}
               >
                 {o.label}
@@ -68,18 +74,28 @@ export function YanMenu({ rol, adSoyad }: { rol: string; adSoyad: string }) {
         </div>
 
         {adSoyad ? (
-          <div className="flex shrink-0 flex-col gap-2 border-t border-zinc-200 p-3">
-            <div className="flex flex-col gap-1 rounded-md bg-white px-3 py-2.5">
-              <span className="truncate text-sm font-semibold text-zinc-900">
-                {adSoyad}
+          <div className="flex shrink-0 flex-col gap-2 border-t border-slate-200 p-3">
+            <div className="flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2.5 shadow-sm">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700">
+                {adSoyad
+                  .split(" ")
+                  .map((p) => p[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()}
               </span>
-              <span className="w-fit rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
-                {ROL_ETIKETI[rol] ?? rol}
-              </span>
+              <div className="flex min-w-0 flex-col gap-1">
+                <span className="truncate text-sm font-semibold text-slate-900">
+                  {adSoyad}
+                </span>
+                <span className="w-fit rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                  {ROL_ETIKETI[rol] ?? rol}
+                </span>
+              </div>
             </div>
             <CikisButonu
               etiket="Çıkış Yap"
-              className="w-full rounded-md bg-zinc-900 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+              className="w-full rounded-md bg-indigo-600 hover:bg-indigo-700 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
             />
           </div>
         ) : null}

@@ -52,11 +52,11 @@ export default async function TransferPage(props: PageProps<"/transfer">) {
         kendiDepoKodlari={kendiDepoKodlari}
       />
 
-      <h2 className="text-sm font-semibold text-zinc-700">
+      <h2 className="text-sm font-semibold text-slate-700">
         Bekleyen Transferler
       </h2>
       {bekleyenler.length === 0 ? (
-        <p className="text-sm text-zinc-500">Bekleyen transfer yok.</p>
+        <p className="text-sm text-slate-500">Bekleyen transfer yok.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {bekleyenler.map((t) => (
@@ -72,7 +72,7 @@ export default async function TransferPage(props: PageProps<"/transfer">) {
         </ul>
       )}
 
-      <p className="text-xs text-zinc-400">
+      <p className="text-xs text-slate-400">
         Transfer, hedef depo teslim alana kadar &quot;beklemede&quot; ara durumda kalır
         (S8 senaryosu) — ürün ne kaynakta ne hedefte serbest kullanılabilir.
       </p>

@@ -199,7 +199,7 @@ export function TransferForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Ürün kodu
         <div className="flex gap-2">
           <div className="flex-1">
@@ -214,19 +214,19 @@ export function TransferForm({
           <BarkodButonu onTara={(kod) => alanDegisti("urun_kodu", kod)} />
         </div>
         {seciliUrunStok !== null ? (
-          <span className="text-xs text-zinc-500">
+          <span className="text-xs text-slate-500">
             Kaynak depoda mevcut stok: <b>{seciliUrunStok} {seciliUrunBirimi}</b>
           </span>
         ) : null}
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Kaynak depo kodu
         {kaynakSinirli && kendiDepoKodlari.length === 1 ? (
           <input
             type="text"
             value={form.kaynak_depo}
             readOnly
-            className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
+            className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500"
           />
         ) : (
           <ComboBox
@@ -238,7 +238,7 @@ export function TransferForm({
           />
         )}
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Kaynak raf kodu
         {uygunKaynakRaflar.length <= 1 ? (
           <input
@@ -246,7 +246,7 @@ export function TransferForm({
             value={seciliKaynakRaf ? `${seciliKaynakRaf.code} — ${seciliKaynakRaf.name}` : ""}
             readOnly
             placeholder="Önce ürün ve kaynak depo seçin"
-            className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
+            className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500"
           />
         ) : (
           <ComboBox
@@ -258,7 +258,7 @@ export function TransferForm({
           />
         )}
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Hedef depo kodu
         <ComboBox
           value={form.hedef_depo}
@@ -268,7 +268,7 @@ export function TransferForm({
           required
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Hedef raf kodu
         {uygunHedefRaflar.length <= 1 ? (
           <input
@@ -276,7 +276,7 @@ export function TransferForm({
             value={seciliHedefRaf ? `${seciliHedefRaf.code} — ${seciliHedefRaf.name}` : ""}
             readOnly
             placeholder="Önce ürün ve hedef depo seçin"
-            className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
+            className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500"
           />
         ) : (
           <ComboBox
@@ -288,7 +288,7 @@ export function TransferForm({
           />
         )}
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Miktar{seciliUrunBirimi ? ` (${seciliUrunBirimi})` : ""}
         <input
           type="number"
@@ -297,16 +297,16 @@ export function TransferForm({
           required
           value={form.miktar}
           onChange={(e) => alanDegisti("miktar", e.target.value)}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Not (opsiyonel)
         <input
           type="text"
           value={form.not}
           onChange={(e) => alanDegisti("not", e.target.value)}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
         />
       </label>
 
@@ -316,7 +316,7 @@ export function TransferForm({
       <button
         type="submit"
         disabled={yukleniyor}
-        className="mt-2 rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+        className="mt-2 rounded-md bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
       >
         {yukleniyor ? "Gönderiliyor..." : "Transferi Başlat"}
       </button>

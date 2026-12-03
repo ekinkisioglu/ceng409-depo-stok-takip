@@ -49,18 +49,18 @@ export default async function YonetimPage() {
   return (
     <AppShell title="Yönetim Paneli" backHref="/ana-sayfa" rol={rol} adSoyad={adSoyad}>
       <div className="flex flex-col gap-2">
-        <div className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm">
+        <div className="rounded-md border border-slate-200 bg-white px-4 py-3 shadow-sm text-sm">
           ⚠ Kritik Stok Uyarıları — {kritikStoklar.length}
         </div>
-        <div className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm">
+        <div className="rounded-md border border-slate-200 bg-white px-4 py-3 shadow-sm text-sm">
           ⏳ Bekleyen Düzeltme Talepleri — {bekleyenDuzeltmeler.length}
         </div>
-        <div className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm">
+        <div className="rounded-md border border-slate-200 bg-white px-4 py-3 shadow-sm text-sm">
           ⏳ Bekleyen Transferler — {bekleyenTransferSayisi ?? 0}
         </div>
         <Link
           href="/urun-ekle"
-          className="rounded-md border border-zinc-300 bg-zinc-100 px-4 py-3 text-center text-sm font-medium text-zinc-900"
+          className="rounded-md border border-slate-300 bg-slate-100 px-4 py-3 text-center text-sm font-medium text-slate-900"
         >
           + Yeni Ürün Ekle
         </Link>
@@ -68,7 +68,7 @@ export default async function YonetimPage() {
 
       {kritikStoklar.length > 0 ? (
         <>
-          <h2 className="text-sm font-semibold text-zinc-700">Kritik Stok</h2>
+          <h2 className="text-sm font-semibold text-slate-700">Kritik Stok</h2>
           <ul className="flex flex-col gap-2">
             {kritikStoklar.map((s, i) => (
               <li
@@ -86,7 +86,7 @@ export default async function YonetimPage() {
 
       {bekleyenDuzeltmeler.length > 0 ? (
         <>
-          <h2 className="text-sm font-semibold text-zinc-700">
+          <h2 className="text-sm font-semibold text-slate-700">
             Bekleyen Düzeltme Talepleri
           </h2>
           <ul className="flex flex-col gap-2">

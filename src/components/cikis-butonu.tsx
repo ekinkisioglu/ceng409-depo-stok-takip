@@ -5,7 +5,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 export function CikisButonu({
-  className = "text-sm text-zinc-500 underline disabled:opacity-50",
+  className = "text-sm text-slate-500 underline disabled:opacity-50",
   etiket = "Çıkış",
 }: {
   className?: string;
