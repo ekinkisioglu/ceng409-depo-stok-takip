@@ -37,7 +37,7 @@ export function AppShell({
             {backHref ? (
               <Link
                 href={backHref}
-                className="text-lg text-zinc-500"
+                className={`text-lg text-zinc-500 ${menuGoster ? "hidden md:inline" : ""}`}
                 aria-label="Geri"
               >
                 ←
