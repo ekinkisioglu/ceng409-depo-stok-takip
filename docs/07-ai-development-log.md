@@ -241,3 +241,11 @@
 - **AI çıktısı:** `AppShell`'deki geri oku bağlantısı, yalnızca sol menü gösterilen sayfalarda mobil genişlikte gizlenecek şekilde güncellendi (`hidden md:inline`); menü gösterilmeyen sayfalarda (giriş/kayıt ol) geri oku her genişlikte kalmaya devam ediyor, çünkü orada başka bir navigasyon yok.
 - **Ekip kararı:** Kabul edildi.
 - **Doğrulama:** Gerçek bir tarayıcıyla (Playwright) Transfer sayfası hem mobil (390px — geri oku yok, sadece ☰ ve başlık) hem masaüstü (1280px — geri oku duruyor) genişlikte karşılaştırılarak doğrulandı. `npm run lint` ve `npm run build` temiz geçti.
+
+## Kayıt 31 — Arama/seçim kutularına temizle (×) butonu ekleme
+
+- **Araç / amaç:** Claude — kullanıcı, ürün arama ve diğer seçim kutularında bir değer seçtikten sonra değiştirmek için elle silmek zorunda kalmanın can sıkıcı olduğunu belirtip kutunun sağına küçük bir çarpı eklenmesini istedi.
+- **İstem özeti:** Tüm "arama kısımları" (ürün/depo/raf seçimi yapılan combobox'lar ve Ürün Ara'nın arama kutusu) için geçerli olacak genel bir çözüm istendi.
+- **AI çıktısı:** Paylaşılan `ComboBox` bileşenine (dolayısıyla onu kullanan Transfer/Stok Girişi/Stok Çıkışı/Sayım formlarındaki tüm ürün/depo/raf alanlarına) ve ayrı bir bileşen olan `UrunAramaKutusu`'na, değer doluyken sağda beliren bir × butonu eklendi; tıklanınca alanı tek seferde temizliyor. Ürün Ara'nın arama kutusunda `type="search"` kullanılıyordu — bu, tarayıcının kendi yerleşik temizleme ikonuyla çakışıp iki çarpı görünmesine yol açtı; `type="text"`'e çevrilerek düzeltildi.
+- **Ekip kararı:** Kabul edildi.
+- **Doğrulama:** Gerçek bir tarayıcıyla (Playwright) hem Transfer'de "Ürün kodu" alanında (temizlendiğinde bağımlı "Kaynak raf kodu" alanının da doğru şekilde sıfırlandığı görüldü) hem Ürün Ara'nın arama kutusunda (çift çarpı sorunu önce tespit edilip sonra düzeltilerek) × butonunun doğru çalıştığı ekran görüntüsüyle kanıtlandı. `npm run lint` ve `npm run build` temiz geçti.
