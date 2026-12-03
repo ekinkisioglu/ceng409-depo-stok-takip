@@ -1,6 +1,6 @@
 # 8. Test ve Doğrulama
 
-> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 55 senaryo kayıt altına alınmıştır.
+> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 56 senaryo kayıt altına alınmıştır.
 >
 > **Not:** Aşağıdaki testlerde geçen ürün kodları (P-1001, P-1003, P-1004 vb.) geliştirme aşamasında kullanılan geçici/genel örnek kataloğa aittir. Proje daha sonra gerçekçilik için **tekstil hammadde deposu** temasına (21 ürün, `HM-001`–`HM-021` kodları) geçirilmiştir (bkz. `supabase/migrations/0009_tekstil_temasi.sql`). Test edilen **iş kuralları ve mekanizmalar** (yetersiz stok kontrolü, depo yetkisi, eşzamanlılık kilidi, idempotency, onay akışları) ürün kataloğundan bağımsızdır ve tema değişikliğinden sonra da aynı şekilde çalıştığı yeniden doğrulanmıştır (örn. `HM-001` ile stok girişi testi: 450→460).
 
@@ -61,6 +61,7 @@
 | T53 | Normal (UX, taşma önleme) | Menünün altındaki kullanıcı bilgisi/çıkış butonunun ekranın altında (sayfanın değil) sabit kalması | Uzun bir dashboard sayfasında (`/ana-sayfa`, sorumlu) hem mobil hem masaüstü genişlikte kontrol edildi | Alt bilgi her iki genişlikte de viewport'un altında, kaydırmaya gerek kalmadan görünmeli | Her iki genişlikte de doğru konumda görüldü | ✅ |
 | T54 | Normal (UX, responsive) | Geri okunun mobilde gizlenip masaüstünde kalması | `/transfer` hem mobil (390px) hem masaüstü (1280px) genişlikte açıldı | Mobilde geri oku görünmemeli (sadece ☰ + başlık); masaüstünde görünmeli | Her iki genişlikte de doğru davranış gözlendi | ✅ |
 | T55 | Normal (UX, temizle butonu) | ComboBox ve Ürün Ara'daki × butonunun değeri doğru temizlemesi | Transfer'de "Ürün kodu" HM-001 iken × tıklandı; Ürün Ara'da "HM-001" yazılıp × tıklandı | Alan boşalmalı; Transfer'de bağımlı "Kaynak raf kodu" da sıfırlanmalı; Ürün Ara'da çift çarpı görünmemeli | İkisi de doğru çalıştı; `type="search"`→`type="text"` değişikliğiyle çift çarpı sorunu da giderildi | ✅ |
+| T56 | Normal (UX, arama kutusu) | Ürün Ara'da listeden tıklamanın sadece kutuyu doldurması, gerçek gitme işleminin "Ara" butonu/Enter ile yapılması | "elyaf" yazılıp listeden "Pamuk Elyafı" seçildi (kutu dolmalı, sayfa değişmemeli), ardından "Ara"ya basıldı; ayrı bir denemede "HM-002" yazılıp Enter'a basıldı | Liste tıklaması sadece kutuyu doldurmalı; "Ara"/Enter gerçekten ilgili ürün sayfasına gitmeli | Yerel üretim sunucusunda ve canlı Vercel ortamında art arda birden çok kez doğrulandı — liste tıklaması sayfa değiştirmedi, "Ara" ve Enter doğru ürün sayfasına (doğru başlık/içerikle) gitti | ✅ |
 
 ## Notlar
 
