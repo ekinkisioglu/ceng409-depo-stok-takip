@@ -45,11 +45,11 @@ export function YanMenu({ rol, adSoyad }: { rol: string; adSoyad: string }) {
       />
 
       <nav
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-zinc-200 bg-zinc-50 transition-transform duration-200 md:sticky md:top-0 md:h-screen md:w-28 md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-zinc-200 bg-zinc-50 transition-transform duration-200 md:sticky md:top-0 md:h-screen md:w-60 md:translate-x-0 ${
           acik ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-2">
+        <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
           {ogeler.map((o) => {
             const aktif = pathname === o.href;
             return (
@@ -57,7 +57,7 @@ export function YanMenu({ rol, adSoyad }: { rol: string; adSoyad: string }) {
                 key={o.href}
                 href={o.href}
                 onClick={kapat}
-                className={`rounded-md px-2 py-2 text-sm font-medium leading-tight md:text-[11px] ${
+                className={`rounded-md px-3 py-2.5 text-sm font-medium leading-tight ${
                   aktif ? "bg-zinc-900 text-white" : "text-zinc-700 hover:bg-zinc-200"
                 }`}
               >
@@ -68,18 +68,18 @@ export function YanMenu({ rol, adSoyad }: { rol: string; adSoyad: string }) {
         </div>
 
         {adSoyad ? (
-          <div className="flex shrink-0 flex-col gap-2 border-t border-zinc-200 p-2">
-            <div className="flex flex-col gap-1 rounded-md bg-white px-2 py-2">
-              <span className="truncate text-xs font-semibold text-zinc-900 md:text-[11px]">
+          <div className="flex shrink-0 flex-col gap-2 border-t border-zinc-200 p-3">
+            <div className="flex flex-col gap-1 rounded-md bg-white px-3 py-2.5">
+              <span className="truncate text-sm font-semibold text-zinc-900">
                 {adSoyad}
               </span>
-              <span className="w-fit rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 md:text-[9px]">
+              <span className="w-fit rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
                 {ROL_ETIKETI[rol] ?? rol}
               </span>
             </div>
             <CikisButonu
               etiket="Çıkış Yap"
-              className="w-full rounded-md bg-zinc-900 px-2 py-2 text-xs font-semibold text-white disabled:opacity-50 md:py-1.5 md:text-[11px]"
+              className="w-full rounded-md bg-zinc-900 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
             />
           </div>
         ) : null}

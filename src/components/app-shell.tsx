@@ -29,7 +29,7 @@ export function AppShell({
 
   const icerik = (
     <div className="flex flex-1 justify-center">
-      <div className="flex w-full max-w-xl">
+      <div className="flex w-full max-w-xl md:max-w-4xl">
         {menuGoster ? <YanMenu rol={rol} adSoyad={adSoyad} /> : null}
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex items-center gap-2 border-b border-zinc-200 bg-white px-4 py-3">
