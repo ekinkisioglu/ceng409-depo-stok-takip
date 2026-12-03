@@ -5,11 +5,11 @@ import { kendiDepolarimGetir, referansVerileriGetir } from "@/lib/referans-veri"
 export default async function StokCikisPage(props: PageProps<"/stok-cikis">) {
   const { urun } = await props.searchParams;
   // İkisi de bağımsız olduğundan paralel çekilir.
-  const [{ urunler, depolar, konumlar, stoklar }, { rol, depoKodlari: kendiDepoKodlari }] =
+  const [{ urunler, depolar, konumlar, stoklar }, { rol, adSoyad, depoKodlari: kendiDepoKodlari }] =
     await Promise.all([referansVerileriGetir(), kendiDepolarimGetir()]);
 
   return (
-    <AppShell title="Stok Çıkışı" backHref="/ana-sayfa" rol={rol}>
+    <AppShell title="Stok Çıkışı" backHref="/ana-sayfa" rol={rol} adSoyad={adSoyad}>
       <StokCikisFormu
         urunKoduBaslangic={typeof urun === "string" ? urun : ""}
         urunler={urunler}

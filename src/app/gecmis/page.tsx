@@ -25,7 +25,7 @@ const TUR_ETIKETI: Record<string, string> = {
 
 export default async function GecmisPage(props: PageProps<"/gecmis">) {
   const { urun, depo, tur } = await props.searchParams;
-  const { rol } = await mevcutKullaniciGetir();
+  const { rol, adSoyad } = await mevcutKullaniciGetir();
   const supabase = await createClient();
 
   let sorgu = supabase
@@ -61,7 +61,7 @@ export default async function GecmisPage(props: PageProps<"/gecmis">) {
     : hareketler;
 
   return (
-    <AppShell title="Stok Sorgula / Geçmiş" backHref="/ana-sayfa" rol={rol}>
+    <AppShell title="Stok Sorgula / Geçmiş" backHref="/ana-sayfa" rol={rol} adSoyad={adSoyad}>
       <form className="flex flex-col gap-2">
         <div className="flex gap-2">
           <input

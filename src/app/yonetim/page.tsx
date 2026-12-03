@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { DuzeltmeSatiri } from "@/components/duzeltme-satiri";
 import { createClient } from "@/lib/supabase/server";
+import { mevcutKullaniciGetir } from "@/lib/auth-helpers";
 
 type StokSatiri = {
   quantity: number;
@@ -19,6 +20,7 @@ type DuzeltmeTalebi = {
 
 export default async function YonetimPage() {
   const supabase = await createClient();
+  const { rol, adSoyad } = await mevcutKullaniciGetir();
 
   const [{ data: stoklar }, { data: duzeltmeler }, { count: bekleyenTransferSayisi }] =
     await Promise.all([
@@ -45,7 +47,7 @@ export default async function YonetimPage() {
   const bekleyenDuzeltmeler = (duzeltmeler ?? []) as unknown as DuzeltmeTalebi[];
 
   return (
-    <AppShell title="Yönetim Paneli" backHref="/ana-sayfa" rol="depo_sorumlusu">
+    <AppShell title="Yönetim Paneli" backHref="/ana-sayfa" rol={rol} adSoyad={adSoyad}>
       <div className="flex flex-col gap-2">
         <div className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm">
           ⚠ Kritik Stok Uyarıları — {kritikStoklar.length}

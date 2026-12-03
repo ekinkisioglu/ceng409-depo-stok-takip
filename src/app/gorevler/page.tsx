@@ -20,7 +20,7 @@ export default async function GorevlerPage() {
 
   // İkisi de bağımsız olduğundan (görev listesi RLS ile zaten doğru
   // satırlara daraltılıyor) paralel çekilir.
-  const [{ id: kullaniciId, rol }, { data }] = await Promise.all([
+  const [{ id: kullaniciId, rol, adSoyad }, { data }] = await Promise.all([
     mevcutKullaniciGetir(),
     supabase
       .from("tasks")
@@ -33,7 +33,7 @@ export default async function GorevlerPage() {
   const gorevler = (data ?? []) as unknown as Gorev[];
 
   return (
-    <AppShell title="Görevlerim" backHref="/ana-sayfa" rol={rol}>
+    <AppShell title="Görevlerim" backHref="/ana-sayfa" rol={rol} adSoyad={adSoyad}>
       {rol === "depo_sorumlusu" ? (
         <Link
           href="/gorev-ata"

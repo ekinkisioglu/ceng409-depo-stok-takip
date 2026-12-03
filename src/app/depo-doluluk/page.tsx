@@ -30,7 +30,7 @@ function doluluk(yuzde: number) {
 }
 
 export default async function DepoDolulukPage() {
-  const { rol } = await mevcutKullaniciGetir();
+  const { rol, adSoyad } = await mevcutKullaniciGetir();
   const supabase = await createClient();
 
   const [{ data: konumlar, error: konumHata }, { data: stoklar, error: stokHata }] =
@@ -65,7 +65,7 @@ export default async function DepoDolulukPage() {
   }
 
   return (
-    <AppShell title="Depo Doluluk" backHref="/ana-sayfa" rol={rol}>
+    <AppShell title="Depo Doluluk" backHref="/ana-sayfa" rol={rol} adSoyad={adSoyad}>
       {konumHata || stokHata ? (
         <p className="text-sm text-red-600">Hata: {(konumHata ?? stokHata)?.message}</p>
       ) : (

@@ -4,7 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export function CikisButonu() {
+export function CikisButonu({
+  className = "text-sm text-zinc-500 underline disabled:opacity-50",
+  etiket = "Çıkış",
+}: {
+  className?: string;
+  etiket?: string;
+}) {
   const router = useRouter();
   const [cikisYapiliyor, setCikisYapiliyor] = useState(false);
 
@@ -21,9 +27,9 @@ export function CikisButonu() {
       type="button"
       onClick={handleCikis}
       disabled={cikisYapiliyor}
-      className="text-sm text-zinc-500 underline disabled:opacity-50"
+      className={className}
     >
-      {cikisYapiliyor ? "Çıkış yapılıyor..." : "Çıkış"}
+      {cikisYapiliyor ? "Çıkış yapılıyor..." : etiket}
     </button>
   );
 }

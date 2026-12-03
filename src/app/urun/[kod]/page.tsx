@@ -9,7 +9,7 @@ export default async function UrunDetayPage(props: PageProps<"/urun/[kod]">) {
   const { kod } = await props.params;
   const supabase = await createClient();
 
-  const [{ rol }, { data: urun, error: urunHata }] = await Promise.all([
+  const [{ rol, adSoyad }, { data: urun, error: urunHata }] = await Promise.all([
     mevcutKullaniciGetir(),
     supabase
       .from("products")
@@ -20,7 +20,7 @@ export default async function UrunDetayPage(props: PageProps<"/urun/[kod]">) {
 
   if (urunHata) {
     return (
-      <AppShell title="Ürün" backHref="/urun-ara" rol={rol}>
+      <AppShell title="Ürün" backHref="/urun-ara" rol={rol} adSoyad={adSoyad}>
         <p className="text-sm text-red-600">Hata: {urunHata.message}</p>
       </AppShell>
     );
@@ -38,7 +38,7 @@ export default async function UrunDetayPage(props: PageProps<"/urun/[kod]">) {
   const qrKodu = await urunQrKoduUret(urun.code);
 
   return (
-    <AppShell title={`${urun.code} ${urun.name}`} backHref="/urun-ara" rol={rol}>
+    <AppShell title={`${urun.code} ${urun.name}`} backHref="/urun-ara" rol={rol} adSoyad={adSoyad}>
       <div className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm">
         <p>
           Birim: <span className="font-medium">{urun.unit}</span>

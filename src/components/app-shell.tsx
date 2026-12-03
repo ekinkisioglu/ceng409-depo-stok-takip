@@ -8,6 +8,7 @@ type AppShellProps = {
   cikisGoster?: boolean;
   menuGoster?: boolean;
   rol?: string;
+  adSoyad?: string;
   children: React.ReactNode;
 };
 
@@ -17,12 +18,17 @@ export function AppShell({
   cikisGoster = true,
   menuGoster = true,
   rol = "",
+  adSoyad = "",
   children,
 }: AppShellProps) {
+  // Sol menü gösterildiğinde çıkış butonu artık menünün altında yer
+  // alıyor — başlıkta tekrar göstermeye gerek yok.
+  const basliktaCikisGoster = cikisGoster && !menuGoster;
+
   return (
     <div className="flex flex-1 justify-center">
       <div className="flex w-full max-w-xl">
-        {menuGoster ? <YanMenu rol={rol} /> : null}
+        {menuGoster ? <YanMenu rol={rol} adSoyad={adSoyad} /> : null}
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex items-center gap-2 border-b border-zinc-200 bg-white px-4 py-3">
             {backHref ? (
@@ -37,7 +43,7 @@ export function AppShell({
             <h1 className="flex-1 truncate text-base font-semibold text-zinc-900">
               {title}
             </h1>
-            {cikisGoster ? <CikisButonu /> : null}
+            {basliktaCikisGoster ? <CikisButonu /> : null}
           </header>
           <main className="flex flex-1 flex-col gap-4 p-4">{children}</main>
         </div>

@@ -1,54 +1,110 @@
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
+import { DurumRozeti } from "@/components/durum-rozeti";
 import { createClient } from "@/lib/supabase/server";
 import { mevcutKullaniciGetir } from "@/lib/auth-helpers";
-
-const islemler = [
-  { href: "/urun-ara", label: "Ürün Ara" },
-  { href: "/stok-giris", label: "Stok Girişi" },
-  { href: "/stok-cikis", label: "Stok Çıkışı" },
-  { href: "/transfer", label: "Transfer" },
-  { href: "/sayim", label: "Sayım" },
-  { href: "/gecmis", label: "Stok Sorgula / Geçmiş" },
-  { href: "/gorevler", label: "Görevlerim" },
-  { href: "/depo-doluluk", label: "Depo Doluluk" },
-];
 
 const ROL_ETIKETI: Record<string, string> = {
   depo_personeli: "Depo Personeli",
   depo_sorumlusu: "Depo Sorumlusu",
 };
 
-function StatKart({ etiket, deger, href }: { etiket: string; deger: number; href: string }) {
+const TUR_ETIKETI: Record<string, string> = {
+  GIRIS: "Giriş",
+  CIKIS: "Çıkış",
+  TRANSFER: "Transfer",
+  SAYIM: "Sayım",
+};
+
+type SonHareket = {
+  id: string;
+  movement_type: string;
+  quantity: number;
+  status: string;
+  created_at: string;
+  products: { code: string; name: string } | null;
+};
+
+type Modul = { href: string; ikon: string; baslik: string; aciklama: string };
+
+const ORTAK_MODULLER: Modul[] = [
+  { href: "/urun-ara", ikon: "🔍", baslik: "Ürün Ara", aciklama: "Ürün/barkod arama" },
+  { href: "/stok-giris", ikon: "📥", baslik: "Stok Girişi", aciklama: "Depoya ürün girişi" },
+  { href: "/stok-cikis", ikon: "📤", baslik: "Stok Çıkışı", aciklama: "Depodan ürün çıkışı" },
+  { href: "/transfer", ikon: "🔄", baslik: "Transfer", aciklama: "Depolar arası / depo içi" },
+  { href: "/sayim", ikon: "🧮", baslik: "Sayım", aciklama: "Fiziksel sayım ve düzeltme" },
+  { href: "/gecmis", ikon: "📜", baslik: "Stok Sorgula", aciklama: "Hareket geçmişi ve filtre" },
+  { href: "/gorevler", ikon: "✅", baslik: "Görevlerim", aciklama: "Atanan görevler" },
+  { href: "/depo-doluluk", ikon: "📦", baslik: "Depo Doluluk", aciklama: "Raf doluluk oranları" },
+];
+
+const SORUMLU_MODULLERI: Modul[] = [
+  { href: "/yonetim", ikon: "🛠️", baslik: "Yönetim Paneli", aciklama: "Kritik stok, onaylar" },
+  { href: "/gorev-ata", ikon: "📝", baslik: "Görev Ata", aciklama: "Personele görev ata" },
+  { href: "/urun-ekle", ikon: "➕", baslik: "Ürün Ekle", aciklama: "Kataloğa yeni ürün" },
+];
+
+function StatKart({
+  etiket,
+  deger,
+  href,
+  ikon,
+  renk,
+}: {
+  etiket: string;
+  deger: number;
+  href: string;
+  ikon: string;
+  renk: string;
+}) {
   return (
     <Link
       href={href}
-      className="flex flex-1 flex-col items-center gap-1 rounded-md border border-zinc-200 bg-white px-3 py-3 text-center"
+      className={`flex flex-col gap-1 rounded-lg border-t-4 border-x border-b border-zinc-200 bg-white p-3 ${renk}`}
     >
-      <span className="text-2xl font-semibold text-zinc-900">{deger}</span>
-      <span className="text-xs text-zinc-500">{etiket}</span>
+      <span className="text-lg">{ikon}</span>
+      <span className="text-xl font-bold text-zinc-900">{deger}</span>
+      <span className="text-[11px] text-zinc-500">{etiket}</span>
+    </Link>
+  );
+}
+
+function ModulKart({ href, ikon, baslik, aciklama }: Modul) {
+  return (
+    <Link
+      href={href}
+      className="flex flex-col gap-1 rounded-lg border border-zinc-200 bg-white p-3"
+    >
+      <span className="text-lg">{ikon}</span>
+      <span className="text-sm font-semibold text-zinc-900">{baslik}</span>
+      <span className="text-[11px] text-zinc-500">{aciklama}</span>
     </Link>
   );
 }
 
 export default async function AnaSayfaPage() {
   const supabase = await createClient();
-  const { id: kullaniciId, rol } = await mevcutKullaniciGetir();
+  const { id: kullaniciId, rol, adSoyad } = await mevcutKullaniciGetir();
 
-  // Ad soyad ve bekleyen görev sayısı birbirinden bağımsız olduğundan
-  // (ikisi de sadece kullanıcı id'sine ihtiyaç duyar) paralel çekilir.
-  const [{ data: profil }, { count: bekleyenGorevSayisi }] = kullaniciId
-    ? await Promise.all([
-        supabase.from("users").select("full_name").eq("id", kullaniciId).maybeSingle(),
-        supabase
-          .from("tasks")
-          .select("id", { count: "exact", head: true })
-          .eq("assigned_to", kullaniciId)
-          .eq("status", "bekliyor"),
-      ])
-    : [{ data: null }, { count: 0 }];
+  // Dördü de birbirinden bağımsız olduğundan paralel çekilir.
+  const [{ count: bekleyenGorevSayisi }, { count: urunSayisi }, { data: sonHareketlerHam }] =
+    await Promise.all([
+      kullaniciId
+        ? supabase
+            .from("tasks")
+            .select("id", { count: "exact", head: true })
+            .eq("assigned_to", kullaniciId)
+            .eq("status", "bekliyor")
+        : Promise.resolve({ count: 0 }),
+      supabase.from("products").select("id", { count: "exact", head: true }),
+      supabase
+        .from("stock_movements")
+        .select("id, movement_type, quantity, status, created_at, products(code, name)")
+        .order("created_at", { ascending: false })
+        .limit(5),
+    ]);
 
-  const adSoyad = profil?.full_name ?? "";
+  const sonHareketler = (sonHareketlerHam ?? []) as unknown as SonHareket[];
 
   let depoEtiketi = "";
   if (rol === "depo_sorumlusu") {
@@ -95,59 +151,105 @@ export default async function AnaSayfaPage() {
     bekleyenTransferSayisi = transferSonuc.count ?? 0;
   }
 
+  const moduller = rol === "depo_sorumlusu" ? [...ORTAK_MODULLER, ...SORUMLU_MODULLERI] : ORTAK_MODULLER;
+
   return (
-    <AppShell title="Ana Ekran" rol={rol}>
-      <p className="text-sm text-zinc-500">
-        Merhaba, {adSoyad} — rol:{" "}
-        <span className="font-medium">
-          {ROL_ETIKETI[rol] ?? "bilinmiyor"}
-        </span>
-        {depoEtiketi ? (
-          <>
-            {" "}
-            — depo: <span className="font-medium">{depoEtiketi}</span>
-          </>
-        ) : null}
-      </p>
+    <AppShell title="Ana Ekran" rol={rol} adSoyad={adSoyad}>
+      <div>
+        <h2 className="text-lg font-bold text-zinc-900">Dashboard</h2>
+        <p className="text-sm text-zinc-500">
+          Hoş geldin, {adSoyad} — rol:{" "}
+          <span className="font-medium">{ROL_ETIKETI[rol] ?? "bilinmiyor"}</span>
+          {depoEtiketi ? (
+            <>
+              {" "}
+              — depo: <span className="font-medium">{depoEtiketi}</span>
+            </>
+          ) : null}
+        </p>
+      </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <StatKart etiket="Bekleyen Görevim" deger={bekleyenGorevSayisi ?? 0} href="/gorevler" />
+        <StatKart
+          etiket="Kayıtlı Ürün"
+          deger={urunSayisi ?? 0}
+          href="/urun-ara"
+          ikon="📦"
+          renk="border-t-indigo-500"
+        />
+        <StatKart
+          etiket="Bekleyen Görevim"
+          deger={bekleyenGorevSayisi ?? 0}
+          href="/gorevler"
+          ikon="✅"
+          renk="border-t-emerald-500"
+        />
         {rol === "depo_sorumlusu" ? (
           <>
-            <StatKart etiket="Kritik Stok" deger={kritikStokSayisi} href="/yonetim" />
-            <StatKart etiket="Bekleyen Düzeltme" deger={bekleyenDuzeltmeSayisi} href="/yonetim" />
-            <StatKart etiket="Bekleyen Transfer" deger={bekleyenTransferSayisi} href="/transfer" />
+            <StatKart
+              etiket="Kritik Stok"
+              deger={kritikStokSayisi}
+              href="/yonetim"
+              ikon="⚠️"
+              renk="border-t-amber-500"
+            />
+            <StatKart
+              etiket="Bekleyen Düzeltme"
+              deger={bekleyenDuzeltmeSayisi}
+              href="/yonetim"
+              ikon="🔧"
+              renk="border-t-red-500"
+            />
+            <StatKart
+              etiket="Bekleyen Transfer"
+              deger={bekleyenTransferSayisi}
+              href="/transfer"
+              ikon="🔄"
+              renk="border-t-blue-500"
+            />
           </>
         ) : null}
       </div>
 
-      <nav className="flex flex-col gap-2">
-        {islemler.map((islem) => (
-          <Link
-            key={islem.href}
-            href={islem.href}
-            className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-zinc-900"
-          >
-            {islem.label}
+      <section className="flex flex-col gap-2">
+        <h2 className="text-sm font-semibold text-zinc-700">⚡ Modüller / Hızlı Erişim</h2>
+        <div className="grid grid-cols-2 gap-2">
+          {moduller.map((m) => (
+            <ModulKart key={m.href} {...m} />
+          ))}
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-zinc-700">Son Hareketler</h2>
+          <Link href="/gecmis" className="text-xs text-zinc-500 underline">
+            Tümünü gör
           </Link>
-        ))}
-        {rol === "depo_sorumlusu" ? (
-          <>
-            <Link
-              href="/yonetim"
-              className="rounded-md border border-zinc-300 bg-zinc-100 px-4 py-3 text-sm font-medium text-zinc-900"
-            >
-              Yönetim Paneli
-            </Link>
-            <Link
-              href="/gorev-ata"
-              className="rounded-md border border-zinc-300 bg-zinc-100 px-4 py-3 text-sm font-medium text-zinc-900"
-            >
-              + Yeni Görev Ata
-            </Link>
-          </>
-        ) : null}
-      </nav>
+        </div>
+        {sonHareketler.length === 0 ? (
+          <p className="text-sm text-zinc-500">Henüz hareket yok.</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {sonHareketler.map((h) => (
+              <li
+                key={h.id}
+                className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-medium">
+                    {TUR_ETIKETI[h.movement_type] ?? h.movement_type} — {h.quantity}
+                  </span>
+                  <DurumRozeti durum={h.status} />
+                </div>
+                <div className="text-zinc-500">
+                  {h.products?.code} {h.products?.name}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </AppShell>
   );
 }

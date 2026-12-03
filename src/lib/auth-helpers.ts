@@ -9,13 +9,17 @@ import { createClient } from "@/lib/supabase/server";
 export const mevcutKullaniciGetir = cache(async () => {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return { id: null as string | null, rol: "" };
+  if (!auth.user) return { id: null as string | null, rol: "", adSoyad: "" };
 
   const { data: profil } = await supabase
     .from("users")
-    .select("role")
+    .select("role, full_name")
     .eq("id", auth.user.id)
     .maybeSingle();
 
-  return { id: auth.user.id, rol: profil?.role ?? "" };
+  return {
+    id: auth.user.id,
+    rol: profil?.role ?? "",
+    adSoyad: profil?.full_name ?? "",
+  };
 });

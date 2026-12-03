@@ -73,10 +73,10 @@ export async function kendiDepolarimGetir() {
   // mevcutKullaniciGetir() cache() ile sarılı olduğundan, bu istek
   // içinde başka bir yerde zaten çağrıldıysa (örn. sabit menü için)
   // tekrar Supabase'e gidilmez.
-  const { id, rol } = await mevcutKullaniciGetir();
-  if (!id) return { rol: "", depoKodlari: [] as string[] };
+  const { id, rol, adSoyad } = await mevcutKullaniciGetir();
+  if (!id) return { rol: "", adSoyad: "", depoKodlari: [] as string[] };
   if (rol !== "depo_personeli") {
-    return { rol, depoKodlari: [] as string[] };
+    return { rol, adSoyad, depoKodlari: [] as string[] };
   }
 
   const supabase = await createClient();
@@ -89,7 +89,7 @@ export async function kendiDepolarimGetir() {
     .map((a) => (a.warehouses as unknown as { code: string } | null)?.code ?? null)
     .filter((c): c is string => c !== null);
 
-  return { rol, depoKodlari };
+  return { rol, adSoyad, depoKodlari };
 }
 
 // Yalnızca Depo Sorumlusu çağırdığında anlamlı veri döner (RLS: herkes
