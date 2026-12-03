@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BarkodButonu } from "@/components/barkod-butonu";
@@ -14,18 +13,6 @@ export function UrunAramaKutusu({ urunler }: { urunler: Urun[] }) {
   const [taramaHatasi, setTaramaHatasi] = useState<string | null>(null);
   const kutuRef = useRef<HTMLDivElement>(null);
 
-  function barkodTarandi(kod: string) {
-    const bulunan = urunler.find((u) => u.code.toLowerCase() === kod.toLowerCase());
-    if (bulunan) {
-      setTaramaHatasi(null);
-      router.push(`/urun/${bulunan.code}`);
-    } else {
-      setTaramaHatasi(`"${kod}" koduna sahip bir ürün bulunamadı.`);
-      setSorgu(kod);
-      setAcik(true);
-    }
-  }
-
   const filtrelenmis = useMemo(() => {
     const s = sorgu.trim().toLowerCase();
     if (!s) return urunler;
@@ -33,6 +20,40 @@ export function UrunAramaKutusu({ urunler }: { urunler: Urun[] }) {
       (u) => u.code.toLowerCase().includes(s) || u.name.toLowerCase().includes(s),
     );
   }, [sorgu, urunler]);
+
+  function git(kod: string) {
+    const bulunan = urunler.find((u) => u.code.toLowerCase() === kod.toLowerCase());
+    if (bulunan) {
+      setTaramaHatasi(null);
+      const hedef = `/urun/${bulunan.code}`;
+      router.push(hedef);
+      // Next.js'in istemci yönlendirmesi ara sıra RSC isteğini atıp
+      // sayfayı güncellemeden sessizce kalabiliyor; bir süre sonra hâlâ
+      // aynı sayfadaysak sert yönlendirmeyle garantiye alıyoruz.
+      window.setTimeout(() => {
+        if (window.location.pathname !== hedef) {
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- router.push() bu rotada aralıklı olarak sessizce başarısız oluyor; sert yönlendirme bilinçli bir yedek.
+          window.location.href = hedef;
+        }
+      }, 700);
+    } else {
+      setTaramaHatasi(`"${kod}" koduna sahip bir ürün bulunamadı.`);
+      setSorgu(kod);
+      setAcik(true);
+    }
+  }
+
+  // "Ara" butonu (veya Enter) gerçek gitme işlemini yapar — listeden bir
+  // ürüne tıklamak artık doğrudan sayfaya gitmiyor, sadece kutuyu
+  // dolduruyor (diğer formlardaki arama kutularıyla tutarlı olsun diye).
+  function araTiklandi() {
+    const s = sorgu.trim();
+    if (!s) {
+      setAcik(true);
+      return;
+    }
+    git(s);
+  }
 
   useEffect(() => {
     function disaTikla(e: MouseEvent) {
@@ -53,11 +74,15 @@ export function UrunAramaKutusu({ urunler }: { urunler: Urun[] }) {
             value={sorgu}
             onChange={(e) => {
               setSorgu(e.target.value);
+              setTaramaHatasi(null);
               setAcik(true);
             }}
             onFocus={() => setAcik(true)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") e.preventDefault();
+              if (e.key === "Enter") {
+                e.preventDefault();
+                araTiklandi();
+              }
             }}
             placeholder="Kod veya ad ara..."
             className={`w-full rounded-md border border-zinc-300 py-2 text-sm ${sorgu ? "pr-8 pl-3" : "px-3"}`}
@@ -78,12 +103,12 @@ export function UrunAramaKutusu({ urunler }: { urunler: Urun[] }) {
         </div>
         <button
           type="button"
-          onClick={() => setAcik(true)}
+          onClick={araTiklandi}
           className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white"
         >
           Ara
         </button>
-        <BarkodButonu onTara={barkodTarandi} />
+        <BarkodButonu onTara={git} />
       </div>
       {taramaHatasi ? (
         <p className="mt-1 text-sm text-red-600">{taramaHatasi}</p>
@@ -98,16 +123,20 @@ export function UrunAramaKutusu({ urunler }: { urunler: Urun[] }) {
           ) : (
             filtrelenmis.map((urun) => (
               <li key={urun.id}>
-                <Link
-                  href={`/urun/${urun.code}`}
-                  onClick={() => setAcik(false)}
-                  className="flex items-center justify-between border-b border-zinc-100 px-4 py-2.5 text-sm last:border-b-0 hover:bg-zinc-50"
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    setSorgu(urun.code);
+                    setAcik(false);
+                  }}
+                  className="flex w-full items-center justify-between border-b border-zinc-100 px-4 py-2.5 text-left text-sm last:border-b-0 hover:bg-zinc-50"
                 >
                   <span>
                     {urun.code} — {urun.name}
                   </span>
                   <span className="text-zinc-400">{urun.unit}</span>
-                </Link>
+                </button>
               </li>
             ))
           )}
