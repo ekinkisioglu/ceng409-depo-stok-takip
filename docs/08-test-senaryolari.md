@@ -1,6 +1,6 @@
 # 8. Test ve Doğrulama
 
-> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 45 senaryo kayıt altına alınmıştır.
+> Tüm testler gerçek Supabase projesi (`yvjuxxjmxfixdchdhxfk`) ve gerçek test hesaplarıyla, canlı REST API ve/veya canlı uygulama (`https://ceng409-depo-stok-takip.vercel.app`) üzerinde çalıştırılmıştır — simülasyon değildir. En az 8 istenen test senaryosunun üzerinde, 47 senaryo kayıt altına alınmıştır.
 >
 > **Not:** Aşağıdaki testlerde geçen ürün kodları (P-1001, P-1003, P-1004 vb.) geliştirme aşamasında kullanılan geçici/genel örnek kataloğa aittir. Proje daha sonra gerçekçilik için **tekstil hammadde deposu** temasına (21 ürün, `HM-001`–`HM-021` kodları) geçirilmiştir (bkz. `supabase/migrations/0009_tekstil_temasi.sql`). Test edilen **iş kuralları ve mekanizmalar** (yetersiz stok kontrolü, depo yetkisi, eşzamanlılık kilidi, idempotency, onay akışları) ürün kataloğundan bağımsızdır ve tema değişikliğinden sonra da aynı şekilde çalıştığı yeniden doğrulanmıştır (örn. `HM-001` ile stok girişi testi: 450→460).
 
@@ -51,6 +51,8 @@
 | T43 | Normal (yeni özellik) | Ürün detay sayfasındaki QR kodun doğru ürüne karşılık gelmesi | HM-001, HM-007, HM-018 ürün sayfalarından QR görseli çekilip bağımsız bir Node.js betiğiyle (jsQR) gerçekten decode edildi | Her QR kendi ürün koduna decode olmalı | Üçü de doğru decode oldu (HM-001→HM-001, HM-007→HM-007, HM-018→HM-018) | ✅ |
 | T44 | Normal (UX) | "Barkod/QR tara" butonunun tüm ilgili ekranlarda bulunması | Transfer, Stok Girişi, Stok Çıkışı, Sayım, Ürün Ara sayfaları | Butonun 5 sayfada da görünmesi gerekir | 5 sayfanın tamamında bulundu | ✅ |
 | T45 | Kötü durum (veri tutarlılığı, yakalanan) | Depo Doluluk'ta hiçbir rafın kapasitenin üzerinde (%100'ü aşan) görünmemesi | Kumaş reyonu rafları — gerçek stok (610 kg, 500 kg) kapasiteyi (375) aşıyordu | %100'ü aşan oran gösterilmemeli | Önce %163/%133 gibi anlamsız oranlar tespit edildi; kapasite 650'ye yükseltildikten sonra en yüksek oran %94 (kritik, kırmızı) oldu | ✅ |
+| T46 | Kötü durum (yetki, HTTP seviyesinde) | Depo Personeli'nin çekmece menüden sorumlu-only bir sayfaya gitmeye çalışması | Kerem Aksoy'un oturumuyla doğrudan `/yonetim` çağrıldı (curl) | 307 ile `/ana-sayfa`'ya yönlendirilmeli | Gerçek `307 Temporary Redirect → /ana-sayfa` alındı | ✅ |
+| T47 | Normal (yetki, HTTP seviyesinde) | Depo Sorumlusu'nun aynı sayfaya gerçekten erişebilmesi | Elif Karahan'ın oturumuyla doğrudan `/yonetim` çağrıldı (curl) | 200 OK dönmeli | Gerçek `200 OK` alındı | ✅ |
 
 ## Notlar
 
