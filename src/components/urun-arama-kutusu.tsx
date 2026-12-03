@@ -47,20 +47,35 @@ export function UrunAramaKutusu({ urunler }: { urunler: Urun[] }) {
   return (
     <div ref={kutuRef} className="relative">
       <div className="flex gap-2">
-        <input
-          type="search"
-          value={sorgu}
-          onChange={(e) => {
-            setSorgu(e.target.value);
-            setAcik(true);
-          }}
-          onFocus={() => setAcik(true)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") e.preventDefault();
-          }}
-          placeholder="Kod veya ad ara..."
-          className="flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm"
-        />
+        <div className="relative flex-1">
+          <input
+            type="text"
+            value={sorgu}
+            onChange={(e) => {
+              setSorgu(e.target.value);
+              setAcik(true);
+            }}
+            onFocus={() => setAcik(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.preventDefault();
+            }}
+            placeholder="Kod veya ad ara..."
+            className={`w-full rounded-md border border-zinc-300 py-2 text-sm ${sorgu ? "pr-8 pl-3" : "px-3"}`}
+          />
+          {sorgu ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSorgu("");
+                setTaramaHatasi(null);
+              }}
+              aria-label="Temizle"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-base leading-none text-zinc-400 hover:text-zinc-600"
+            >
+              ×
+            </button>
+          ) : null}
+        </div>
         <button
           type="button"
           onClick={() => setAcik(true)}

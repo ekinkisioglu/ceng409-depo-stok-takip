@@ -51,8 +51,21 @@ export function ComboBox({
         }}
         onFocus={() => setAcik(true)}
         placeholder={placeholder}
-        className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
+        className={`w-full rounded-md border border-zinc-300 py-2 text-sm ${value ? "pr-8 pl-3" : "px-3"}`}
       />
+      {value ? (
+        <button
+          type="button"
+          onClick={() => {
+            onChange("");
+            setAcik(false);
+          }}
+          aria-label="Temizle"
+          className="absolute right-2 top-1/2 -translate-y-1/2 text-base leading-none text-zinc-400 hover:text-zinc-600"
+        >
+          ×
+        </button>
+      ) : null}
 
       {acik ? (
         <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-zinc-200 bg-white shadow-lg">
