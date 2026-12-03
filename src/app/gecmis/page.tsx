@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/app-shell";
 import { DurumRozeti } from "@/components/durum-rozeti";
 import { ExcelAktarButonu } from "@/components/excel-aktar-butonu";
+import { FiltreGirdisi } from "@/components/filtre-girdisi";
 import { createClient } from "@/lib/supabase/server";
 import { mevcutKullaniciGetir } from "@/lib/auth-helpers";
 
@@ -64,19 +65,15 @@ export default async function GecmisPage(props: PageProps<"/gecmis">) {
     <AppShell title="Stok Sorgula / Geçmiş" backHref="/ana-sayfa" rol={rol} adSoyad={adSoyad}>
       <form className="flex flex-col gap-2">
         <div className="flex gap-2">
-          <input
-            type="text"
+          <FiltreGirdisi
             name="urun"
             placeholder="Ürün kodu filtrele"
             defaultValue={typeof urun === "string" ? urun : ""}
-            className="flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm"
           />
-          <input
-            type="text"
+          <FiltreGirdisi
             name="depo"
             placeholder="Depo kodu filtrele"
             defaultValue={typeof depo === "string" ? depo : ""}
-            className="flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm"
           />
         </div>
         <div className="flex gap-2">
