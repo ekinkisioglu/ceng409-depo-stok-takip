@@ -1,5 +1,7 @@
 # 4. Veri Akış Diyagramı (DFD)
 
+> Not: Seviye-0/Seviye-1, çok sayıda süreç+depo+varlık arasındaki ilişkiyi tek bir çizimde göstermeye çalıştığında ok çakışmaları nedeniyle okunması zorlaşıyordu; bunun yerine her sürecin girdi/okuma-yazma/çıktısını açıkça listeleyen bir tablo kullanılmıştır — bilgi kaybı yoktur, yalnızca gösterim netleştirilmiştir.
+
 ## 4.1 Bağlam Diyagramı (Context Diagram)
 
 Sistem sınırı ve dış varlıklar:
@@ -26,115 +28,33 @@ flowchart LR
 
 **Veri depoları:** D1 Kullanıcılar · D2 Ürünler · D3 Depolar/Konumlar · D4 StokHareketleri · D5 DüzeltmeTalepleri (sayım farkları)
 
-```mermaid
-flowchart TD
-    DP([Depo Personeli])
-    DS([Depo Sorumlusu])
-
-    P1(["P1 Kimlik Doğrulama ve Yetkilendirme"])
-    P2(["P2 Ürün Arama"])
-    P3(["P3 Stok Girişi"])
-    P4(["P4 Stok Çıkışı"])
-    P5(["P5 Depo/Raf Transferi"])
-    P6(["P6 Sayım / Düzeltme"])
-    P7(["P7 Stok ve Geçmiş Sorgulama"])
-    P8(["P8 Kritik Stok Uyarısı"])
-
-    D1[(D1 Kullanıcılar)]
-    D2[(D2 Ürünler)]
-    D3[(D3 Depolar/Konumlar)]
-    D4[(D4 StokHareketleri)]
-    D5[(D5 DüzeltmeTalepleri)]
-
-    DP -- "kullanıcı adı/şifre" --> P1
-    P1 -- "oturum + rol" --> D1
-    D1 -- "rol/yetki bilgisi" --> P1
-    P1 -- "doğrulama sonucu" --> DP
-
-    DP -- "ürün kodu/adı" --> P2
-    P2 -- "sorgu" --> D2
-    D2 -- "ürün kaydı" --> P2
-    P2 -- "ürün bilgisi" --> DP
-
-    DP -- "giriş miktarı + konum" --> P3
-    P3 <-- "stok oku/güncelle" --> D2
-    P3 <-- "konum doğrula" --> D3
-    P3 -- "hareket kaydı (GİRİŞ)" --> D4
-    P3 -- "sonuç" --> DP
-
-    DP -- "çıkış miktarı + konum" --> P4
-    P4 <-- "stok oku/güncelle" --> D2
-    P4 <-- "konum doğrula" --> D3
-    P4 -- "hareket kaydı (ÇIKIŞ)" --> D4
-    P4 -- "sonuç / yetersiz stok uyarısı" --> DP
-    P4 -- "güncel miktar" --> P8
-
-    DP -- "transfer isteği (kaynak/hedef + miktar)" --> P5
-    P5 <-- "stok oku/güncelle" --> D2
-    P5 <-- "konum doğrula" --> D3
-    P5 -- "hareket kaydı (TRANSFER, durum)" --> D4
-    P5 -- "sonuç" --> DP
-
-    DP -- "fiziksel sayım miktarı" --> P6
-    P6 <-- "sistem miktarını oku" --> D2
-    P6 -- "düzeltme talebi" --> D5
-    D5 -- "onay/red" --> P6
-    DS -- "onay/red kararı" --> P6
-    P6 -- "onaylanmış düzeltme" --> D2
-    P6 -- "sonuç" --> DP
-
-    DS -- "sorgu/filtre" --> P7
-    P7 <-- "oku" --> D4
-    P7 <-- "oku" --> D2
-    P7 -- "stok raporu / geçmiş" --> DS
-
-    P8 -- "kritik seviye kontrolü" --> D2
-    P8 -- "uyarı" --> DS
-```
+| Süreç | Girdi | Veri (oku/yaz) | Çıktı |
+|---|---|---|---|
+| **P1** Kimlik Doğrulama ve Yetkilendirme | kullanıcı adı/şifre (Personel, Sorumlu) | D1 oku | oturum + rol, doğrulama sonucu |
+| **P2** Ürün Arama | ürün kodu/adı (Personel) | D2 oku | ürün bilgisi |
+| **P3** Stok Girişi | giriş miktarı + konum (Personel) | D2 oku/yaz · D3 oku · D4 yaz (GİRİŞ) | sonuç |
+| **P4** Stok Çıkışı | çıkış miktarı + konum (Personel) | D2 oku/yaz · D3 oku · D4 yaz (ÇIKIŞ) | sonuç/uyarı; güncel miktar → P8 |
+| **P5** Depo/Raf Transferi | transfer isteği (kaynak/hedef + miktar) | D2 oku/yaz · D3 oku · D4 yaz (TRANSFER) | sonuç |
+| **P6** Sayım / Düzeltme | fiziksel sayım (Personel), onay/red (Sorumlu) | D2 oku/yaz (onaylanınca) · D5 yaz/oku | sonuç |
+| **P7** Stok ve Geçmiş Sorgulama | sorgu/filtre (Sorumlu) | D2 oku · D4 oku | stok raporu / geçmiş |
+| **P8** Kritik Stok Uyarısı | güncel miktar (P4'ten) | D2 oku (kritik eşik) | uyarı (Sorumlu) |
 
 ## 4.3 Seviye-1 DFD — P4 Stok Çıkışı (ayrıntılandırma)
 
-```mermaid
-flowchart TD
-    DP([Depo Personeli])
-    DS([Depo Sorumlusu])
+Aynı "adım numarası + harf" notasyonu (bkz. `02-is-akisi-diyagrami.md`) burada alt-süreç seviyesinde kullanılmıştır:
 
-    P4_1(["P4.1 Ürün + Konum Doğrula"])
-    P4_2(["P4.2 Yetki Kontrolü"])
-    P4_3(["P4.3 Stok Yeterlilik Kontrolü"])
-    P4_4(["P4.4 Hareketi Kaydet ve Stok Güncelle"])
-    P4_5(["P4.5 Kritik Seviye Kontrolü"])
+**Normal akış:** 4.1 Ürün + konum doğrula → 4.2 Yetki kontrolü → 4.3 Stok yeterlilik kontrolü → 4.4 Hareketi kaydet, stoğu güncelle → 4.5 Kritik seviye kontrolü
 
-    D2[(D2 Ürünler)]
-    D3[(D3 Depolar/Konumlar)]
-    D4[(D4 StokHareketleri)]
-    D1[(D1 Kullanıcılar)]
+**Veri:** 4.1→D2,D3 oku · 4.2→D1 oku · 4.3→D2 oku · 4.4→D2 yaz, D4 yaz · 4.5→D2 oku, uyarı→Sorumlu
 
-    DP -- "ürün kodu, konum, miktar" --> P4_1
-    P4_1 <-- "doğrula" --> D2
-    P4_1 <-- "doğrula" --> D3
-    P4_1 -- "geçersizse hata (S1)" --> DP
-    P4_1 -- "geçerli istek" --> P4_2
-
-    P4_2 <-- "rol/yetki oku" --> D1
-    P4_2 -- "yetkisizse hata (S9)" --> DP
-    P4_2 -- "yetkili istek" --> P4_3
-
-    P4_3 <-- "güncel stok oku" --> D2
-    P4_3 -- "yetersizse uyarı (S2)" --> DP
-    P4_3 -- "yeterli stok" --> P4_4
-
-    P4_4 -- "stok miktarını düşür" --> D2
-    P4_4 -- "hareket kaydı yaz (append-only)" --> D4
-    P4_4 -- "işlem onayı" --> DP
-    P4_4 -- "yeni miktar" --> P4_5
-
-    P4_5 <-- "kritik eşik oku" --> D2
-    P4_5 -- "eşik altındaysa uyarı" --> DS
-```
+| Adım | Tür | Tetikleyen | Davranış | Kod |
+|---|---|---|---|---|
+| **4.1E** | İstisna | Ürün/konum geçersiz | Hata döner, Personel'e bildirilir | S1 |
+| **4.2E** | İstisna | Yetkisiz | Hata döner, işlem durur | S9 |
+| **4.3E** | İstisna | Yetersiz stok | Uyarıyla döner, işlem durur | S2 |
 
 ## 4.4 Notlar / İzlenebilirlik
 
 - P1–P8 süreçleri, `01-gereksinim-analizi.md` içindeki İG1–İG12 ile birebir eşleşir (örn. P4 ↔ İG5, P8 ↔ İG10, P6 ↔ İG11).
 - D4 (StokHareketleri) veri deposu **append-only**'dir; bu kural İK2 ile tutarlıdır.
-- Seviye-1 ayrıntısındaki P4.1–P4.3 sırası, `03-surec-akis-diyagrami.md`'deki Stok Çıkışı sürecinin S1→S2→S3 karar noktalarıyla aynıdır — böylece gereksinim → senaryo → süreç → veri akışı arasında izlenebilirlik korunur.
+- Seviye-1 ayrıntısındaki 4.1–4.3 sırası, `03-surec-akis-diyagrami.md`'deki Stok Çıkışı sürecinin 4E/5E/6E dallanma noktalarıyla aynıdır — böylece gereksinim → senaryo → süreç → veri akışı arasında izlenebilirlik korunur.
