@@ -1,67 +1,36 @@
 # 3. Süreç Akış Diyagramı — Stok Çıkışı (uçtan uca kritik süreç)
 
-> Kulvarlar: **Depo Personeli** (süreç) · **Sistem** (süreç/kontrol) · **Depo Sorumlusu** (sorumlu/onay) · **Kayıt/Belge** (veri deposu). Tetikleyiciler, karar noktaları, kayıtlar ve sonuçlar belirtilmiştir.
+> Notasyon: Hafta 5'teki ("Senaryolarla Sistem Düşüncesi") **Normal Akış + Dallanma Noktası** yapısı, tek bir uçtan uca kritik süreç (Stok Çıkışı) üzerinde ayrıntılandırılmıştır. Adım numarası + harf (**A** = Alternatif, **E** = İstisna) ile işaretlenmiştir; her dallanma noktası hangi kayda (tablo) yazdığını da belirtir.
+
+## 3.1 Normal Akış
 
 ```mermaid
-flowchart TD
-    subgraph L1["Kulvar: Depo Personeli"]
-        T0([Tetikleyici: Sevkiyat/üretim talebi için stok çıkışı gerekiyor]) --> P1[Ürünü kod/ad ile ara]
-        P1 --> P2[Çıkış miktarı ve kaynak konum gir]
-        P2 --> P3[İşlemi onayla / gönder]
-    end
-
-    subgraph L2["Kulvar: Sistem"]
-        S1{Ürün ve konum geçerli mi?}
-        S1 -->|Hayır| S1X[Hata göster: ürün/konum bulunamadı]
-        S1 -->|Evet| S2{Kullanıcının bu depoda çıkış yetkisi var mı?}
-        S2 -->|Hayır| S2X[İşlemi reddet: yetki hatası]
-        S2 -->|Evet| S3{Miktar <= mevcut stok mu?}
-        S3 -->|Hayır| S3X[İşlemi reddet: yetersiz stok]
-        S3 -->|Evet| S4[(Veritabanı işlemi: stok hareketi yaz + stok miktarını güncelle)]
-        S4 --> S5{Yeni miktar kritik seviye altında mı?}
-        S5 -->|Evet| S5A[Kritik stok bayrağı/uyarısı oluştur]
-        S5 -->|Hayır| S6[İşlemi onayla]
-        S5A --> S6
-    end
-
-    subgraph REC["Kayıt/Belge (veri deposu)"]
-        R1[(Stok Hareketleri tablosu: ürün, miktar, kullanıcı, zaman, kaynak konum, işlem türü=ÇIKIŞ)]
-        R2[(Ürün tablosu: güncel stok miktarı)]
-        R3[(Uyarılar: kritik stok bayrağı)]
-    end
-
-    subgraph L3["Kulvar: Depo Sorumlusu"]
-        M1[Stok hareketi geçmişinde işlemi görür]
-        M2[Kritik stok uyarısı varsa bildirim alır]
-    end
-
-    T0 --> L1
-    P3 --> S1
-    S1X --> P1
-    S2X --> P1
-    S3X --> P2
-    S4 --> R1
-    S4 --> R2
-    S5A --> R3
-    S6 --> E1([Sonuç: Çıkış tamamlandı, güncel stok gösterildi])
-    R1 -.izlenir.-> M1
-    R3 -.bildirilir.-> M2
+flowchart LR
+    T0["Tetikleyici: sevkiyat/<br/>üretim için çıkış gerekiyor"] --> P1["1 · Ürünü kod/ad<br/>ile ara"]
+    P1 --> P2["2 · Çıkış miktarı +<br/>kaynak konum gir"]
+    P2 --> P3["3 · İşlemi onayla<br/>/ gönder"]
+    P3 --> S1["4 · Ürün/konum<br/>geçerliliği kontrolü"]
+    S1 --> S2["5 · Yetki kontrolü"]
+    S2 --> S3["6 · Miktar ≤ mevcut<br/>stok kontrolü"]
+    S3 --> S4["7 · Stok Hareketleri<br/>tablosuna yaz + stok güncelle"]
+    S4 --> S5["8 · Kritik seviye<br/>kontrolü"]
+    S5 --> E1["Sonuç: Çıkış tamamlandı,<br/>güncel stok gösterildi"]
 ```
 
-## Süreç Özeti (madde madde)
+*(Adım 1–3: Depo Personeli · Adım 4–8: Sistem · Sonuç: Sistem → Depo Sorumlusu'nun izleyebileceği kayıt)*
 
-| Adım | Tetikleyici / Girdi | Karar Noktası | Belge/Kayıt | Sorumlu | Sonuç |
+## 3.2 Dallanma Noktaları
+
+| Adım | Tür | Tetikleyen | Davranış | Yazılan kayıt | Kod |
 |---|---|---|---|---|---|
-| 1 | Sevkiyat/üretim ihtiyacı | — | — | Depo Personeli | Ürün aranır |
-| 2 | Ürün + miktar girişi | Ürün/konum geçerli mi? | — | Sistem | Geçersizse engellenir (S1 senaryosu) |
-| 3 | Yetki kontrolü | Kullanıcının yetkisi var mı? | — | Sistem | Yetkisizse engellenir (S9 senaryosu) |
-| 4 | Stok kontrolü | Miktar ≤ mevcut stok mu? | — | Sistem | Yetersizse engellenir (S2 senaryosu) |
-| 5 | Onaylanan çıkış | — | Stok Hareketleri kaydı yazılır (atomik) | Sistem | Stok miktarı güncellenir |
-| 6 | Güncellenmiş miktar | Kritik seviyenin altında mı? | Uyarı bayrağı oluşturulur | Sistem | Depo Sorumlusu bilgilendirilir (S11 senaryosu) |
-| 7 | Tamamlanan işlem | — | Geçmiş kaydı | Depo Sorumlusu | İzlenebilirlik sağlanır |
+| **4E** | İstisna | Ürün veya konum geçersiz | Hata gösterilir, akış adım 1'e döner | — | S1 |
+| **5E** | İstisna | Kullanıcının bu depoda çıkış yetkisi yok | İşlem reddedilir: yetki hatası | — | S9 |
+| **6E** | İstisna | Miktar mevcut stoktan büyük | İşlem reddedilir: yetersiz stok | — | S2 |
+| **8A** | Alternatif | Yeni miktar kritik seviyenin altında | İşlem **tamamlanır**; ek olarak uyarı bayrağı oluşturulur | Uyarılar tablosu | S11 |
 
 ## Notlar
 
-- Adım 2–4 arasındaki tüm kontroller **tek bir atomik veritabanı işlemi (transaction)** içinde yapılmalıdır; aksi halde S5 (eşzamanlılık) senaryosunda iki kullanıcı aynı anda geçerli kontrolü geçip negatif stok oluşturabilir.
-- "Kayıt/Belge" kulvarındaki Stok Hareketleri tablosu **append-only** mantıkla çalışır: geçmiş hareketler silinmez/değiştirilmez, yalnızca yeni ters hareketlerle düzeltilir (bkz. İK2, `01-gereksinim-analizi.md`).
-- Bu süreç, Stok Girişi ve Transfer süreçleri için de aynı iskelet (ara + doğrula + yetki/iş kuralı kontrolü + kalıcı kayıt + uyarı) ile uyarlanacaktır; aralarındaki fark yalnızca kontrol yönü (giriş: stok artar / çıkış: stok kontrollü azalır / transfer: iki konum birlikte güncellenir) ve ek durum alanlarıdır (örn. transferde "beklemede/teslim alındı" durumu — S8 senaryosu).
+- 4. adımdan 7. adıma kadar olan tüm kontroller **tek bir atomik veritabanı işlemi (transaction)** içinde yapılır; aksi halde S5 (eşzamanlılık) senaryosunda iki kullanıcı aynı anda geçerli kontrolü geçip negatif stok oluşturabilir.
+- 7. adımda yazılan Stok Hareketleri tablosu **append-only** mantıkla çalışır: geçmiş hareketler silinmez/değiştirilmez, yalnızca yeni ters hareketlerle düzeltilir (bkz. İK2, `01-gereksinim-analizi.md`).
+- 8A, akışı durdurmayan bir "alternatif"tir — kritik seviye uyarısı üretimi, çıkışın kendisini engellemez.
+- Bu süreç, Stok Girişi ve Transfer süreçleri için de aynı iskelet (ara → doğrula → yetki/iş kuralı kontrolü → kalıcı kayıt → kritik seviye kontrolü) ile uyarlanır; aralarındaki fark yalnızca kontrol yönü (giriş: stok artar / çıkış: stok kontrollü azalır / transfer: iki konum birlikte güncellenir) ve ek durum alanlarıdır (örn. transferde "beklemede/teslim alındı" durumu — S8).
