@@ -32,7 +32,7 @@ Veritabanı şeması için `supabase/migrations/` klasöründeki SQL dosyaların
 
 ## Dokümantasyon
 
-Sistem analizi ve tasarım çıktıları `docs/` klasöründedir (gereksinim analizi, iş akışı, süreç akışı, DFD, veri modeli, UX/UI, AI Development Log).
+Sistem analizi ve tasarım çıktıları `docs/` klasöründedir (gereksinim analizi, iş akışı, süreç akışı, DFD, veri modeli, UX/UI, AI Development Log). Proje sunumu: `docs/sunum/CENG409_Sunum_StockX.pptx`.
 
 ## Ekip
 
