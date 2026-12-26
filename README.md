@@ -36,4 +36,9 @@ Sistem analizi ve tasarım çıktıları `docs/` klasöründedir (gereksinim ana
 
 ## Ekip
 
-_(eklenecek)_
+**StockX**
+
+- Büşra Tok
+- Ekin Bıra Kişioğlu
+- Salih Altıntaş
+- Ahmet Furkan Tegiz

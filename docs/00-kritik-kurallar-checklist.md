@@ -34,7 +34,7 @@
 - [x] Sistem, öğretim elemanının **kendi cihazından** internet üzerinden erişebileceği canlı bir adreste — https://ceng409-depo-stok-takip.vercel.app
 - [x] Canlı demo için çalışan test hesabı / erişim bilgisi hazır (bkz. README)
 - [x] Kaynak kod GitHub deposunda, öğretim elemanının erişimine açık — repo **public**, herkes erişebilir
-- [x] GitHub'da **en az 5 anlamlı commit** (final dosyayı tek seferde yüklemek YETERSİZ) — şu an 13+ commit
+- [x] GitHub'da **en az 5 anlamlı commit** (final dosyayı tek seferde yüklemek YETERSİZ) — şu an 90+ commit
 - [x] README mevcut: canlı bağlantı + kurulum/çalıştırma notu + kullanılan teknoloji + test hesabı
 
 ## C. Yol A Geliştirme Adımları (Bölüm 7.1)
@@ -56,7 +56,7 @@
 | 3 | İşlem | ✅ Stok girişi ve çıkışı uçtan uca çalışıyor (atomik, S2+S5 kontrollü) |
 | 4 | Rol | ✅ İki kullanıcı rolünün erişim farkı (depo bazlı + Yönetim Paneli) uygulandı |
 | 5 | İstisna | ✅ 7 kötü/alternatif durum güvenli biçimde ele alındı (S1,S2,S5,S7,S8,S9,S11) |
-| 6 | Doğrulama | ✅ 19 test senaryosu (eşzamanlılık dahil) çalıştırıldı; gerçek cihaz testi ekip tarafından yapılacak |
+| 6 | Doğrulama | ✅ 60 test senaryosu (eşzamanlılık dahil) çalıştırıldı; gerçek cihaz testi ekip tarafından yapılacak |
 
 **Önemli:** Her adım bir öncekini çalışır halde bırakmalı — "önce hepsini kodla sonra test et" YAKLAŞIMI KULLANILMAYACAK.
 
@@ -64,26 +64,26 @@
 
 🔴 **KIRMIZI ÇİZGİ:** AI aracına, tarayıcı/istemci koduna veya GitHub deposuna veritabanında **tam yetki veren gizli/secret/service-role anahtar KONULMAYACAK**. "AI veritabanında sınırsız işlem yapabilsin" kabul edilemez.
 
-- [ ] Frontend'de **sadece** istemci için tasarlanmış, yayınlanabilir (public/anon) anahtar kullanılacak
-- [ ] Tam yetkili gizli anahtarlar yalnızca güvenli sunucu tarafında
+- [x] Frontend'de **sadece** istemci için tasarlanmış, yayınlanabilir (public/anon) anahtar kullanılacak — *canlı istemci kodunda yalnızca yayınlanabilir anahtar var (26.12.2026)*
+- [x] Tam yetkili gizli anahtarlar yalnızca güvenli sunucu tarafında — *projede servis rolü anahtarı kullanılmıyor*
 - [ ] Supabase'de **Row Level Security (RLS)** + rol bazlı en az yetki politikaları yapılandırılacak
-- [ ] API anahtarı/şifre/bağlantı dizesi **GitHub'a commit edilmeyecek** — ortam değişkeni / secret yönetimi kullanılacak (`.env` dosyası `.gitignore`'da olacak!)
+- [x] API anahtarı/şifre/bağlantı dizesi **GitHub'a commit edilmeyecek** — ortam değişkeni / secret yönetimi kullanılacak (`.env` dosyası `.gitignore`'da olacak!) — *`.env.local` `.gitignore`'da ve hiç commit edilmedi (26.12.2026)*
 - [ ] AI'ya gerçek kullanıcı şifresi, kişisel veri veya üretim ortamının tam yetkili anahtarı **verilmeyecek**
-- [ ] Geliştirmede sentetik veri + ayrı test hesabı kullanılacak
+- [x] Geliştirmede sentetik veri + ayrı test hesabı kullanılacak — *21 ürünlük sentetik katalog, 3 test hesabı*
 - [ ] Bir anahtar yanlışlıkla sızarsa: **silmek yetmez, anahtar iptal edilip yenilenecek**
 - [ ] AI'nın ürettiği silme/güncelleme/yetki/şema değişikliği içeren veritabanı komutları, uygulanmadan önce **ekip tarafından okunacak**, mümkünse test ortamında denenecek
 
 ## F. Teslim Öncesi Hızlı Kontrol Listesi (Bölüm 14) — final demo öncesi son kontrol
 
 - [ ] Canlı URL öğretim elemanının cihazından açılıyor
-- [ ] GitHub deposu erişilebilir; README ve anlamlı commit geçmişi mevcut
+- [x] GitHub deposu erişilebilir; README ve anlamlı commit geçmişi mevcut — *depo public, 90+ commit*
 - [x] Test hesabı çalışıyor; en az 2 rolün yetkileri gerçekten farklı
-- [ ] Stok giriş/çıkış/transfer kalıcı veritabanına yazılıyor
-- [ ] Uygulama kapat-aç sonrası veri korunuyor
+- [x] Stok giriş/çıkış/transfer kalıcı veritabanına yazılıyor — *bkz. T5, T6, T17*
+- [x] Uygulama kapat-aç sonrası veri korunuyor — *raporda Test 5*
 - [x] En az 4 kötü/alternatif durum canlı uygulamada gösterilebiliyor (S1,S2,S5,S7,S8,S9,S11)
-- [x] En az 8 test senaryosunun beklenen/gerçekleşen sonucu raporda var — 19 senaryo, bkz. `docs/08-test-senaryolari.md`
-- [ ] GitHub deposunda veya istemci kodunda gizli/secret/tam yetkili anahtar YOK
-- [ ] AI Development Log en az 5 önemli etkileşimi ve ekip doğrulamasını içeriyor
+- [x] En az 8 test senaryosunun beklenen/gerçekleşen sonucu raporda var — 8 test raporda, 60 senaryonun tamamı `docs/08-test-senaryolari.md`
+- [x] GitHub deposunda veya istemci kodunda gizli/secret/tam yetkili anahtar YOK — *git geçmişi ve canlı istemci kodu tarandı (26.12.2026)*
+- [x] AI Development Log en az 5 önemli etkileşimi ve ekip doğrulamasını içeriyor — *39 kayıt*
 - [ ] Ekipteki herhangi bir üye veri modelini, iş kurallarını ve teknoloji akışını açıklayabiliyor
 
 ---
