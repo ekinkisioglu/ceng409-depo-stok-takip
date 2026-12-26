@@ -25,7 +25,7 @@
 
 ## B. Çalışan Sistem ve Canlıya Alma Koşulları (Bölüm 6)
 
-- [ ] Uygulama telefon/tablet ekranında kullanılabilir — *mobil genişlikte tasarlandı, gerçek cihaz testi Adım 6'da*
+- [x] Uygulama telefon/tablet ekranında kullanılabilir — *mobil genişlikte tasarlandı, 26.12.2026'da ekip gerçek telefonda denedi*
 - [x] Gerçek, kalıcı veritabanı; kapat-aç sonrası veri korunuyor
 - [x] En az 2 kullanıcı rolü + rol bazlı yetkilendirme fiilen çalışıyor (2 test hesabıyla doğrulandı: canlıda ve veritabanı seviyesinde)
 - [x] Stok girişi + çıkışı + transfer **uçtan uca** çalışıyor (demo edilebilir)
@@ -45,7 +45,7 @@
 4. [x] AI destekli editörde küçük görevlerle ilerle; her adımdan sonra çalıştır ve test et
 5. [x] Her çalışan değişikliği anlamlı commit mesajıyla GitHub'a gönder
 6. [ ] GitHub deposunu Vercel'e bağla; her güncellemede canlı sürümün yeniden oluştuğunu kontrol et — *deploy manuel olarak canlı, otomatik git bağlantısı için kullanıcının vercel.com'da GitHub'ı "Login Connection" olarak eklemesi gerekiyor*
-7. [ ] Son aşamada **gerçek telefondan** test et — ekran görüntüsüne değil canlı URL'ye göre doğrula
+7. [x] Son aşamada **gerçek telefondan** test et — ekran görüntüsüne değil canlı URL'ye göre doğrula *(26.12.2026, ekip)*
 
 ## D. Geliştirme Sırası (Bölüm 7.4) — bu sırayı atlama
 
