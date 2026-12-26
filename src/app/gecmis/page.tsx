@@ -101,7 +101,7 @@ export default async function GecmisPage(props: PageProps<"/gecmis">) {
 
       <ExcelAktarButonu
         satirlar={filtrelenmis.map((h) => ({
-          tarih: new Date(h.created_at).toLocaleString("tr-TR"),
+          tarih: new Date(h.created_at).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" }),
           tur: TUR_ETIKETI[h.movement_type] ?? h.movement_type,
           urun: `${h.products?.code ?? ""} ${h.products?.name ?? ""}`.trim(),
           miktar: h.quantity,
@@ -131,7 +131,7 @@ export default async function GecmisPage(props: PageProps<"/gecmis">) {
                   {h.quantity}
                 </span>
                 <span className="text-slate-400">
-                  {new Date(h.created_at).toLocaleString("tr-TR")}
+                  {new Date(h.created_at).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" })}
                 </span>
               </div>
               <div className="text-slate-600">
