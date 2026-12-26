@@ -61,6 +61,8 @@ Stok giriş, çıkış, transfer, sayım ve sorgulama işlemlerinin bir mobil ar
 - İG10: Sistem, ürün bazında tanımlı kritik stok seviyesinin altına düşüldüğünde uyarı üretmelidir.
 - İG11: Kullanıcı, sayım işlemi başlatıp sistemdeki miktar ile fiziksel sayım miktarı arasındaki farkı kayda geçirip düzeltme talebi oluşturabilmelidir.
 - İG12: Sistem, en az 4 kötü/alternatif durumu (bkz. 1.8) güvenli biçimde ele almalıdır.
+- İG13 (sonradan eklendi): Depo Sorumlusu yeni ürün tanımlayabilmeli; aynı ürün kodu ikinci kez kullanılamamalıdır.
+- İG14 (sonradan eklendi): Depo Sorumlusu personele görev atayabilmeli; görevi yalnızca atanan kişi veya Depo Sorumlusu sonuçlandırabilmelidir.
 
 ## 1.7 İşlevsel Olmayan Gereksinimler (taslak liste)
 
@@ -190,7 +192,7 @@ Her senaryo için: Tetikleyen · Sistem ne bilir/bilmez · Kullanıcı ne görü
 ## 1.9 Başarı / Kabul Ölçütleri ve Temel İş Kuralları
 
 - Stok miktarı asla negatif olamaz (İK1).
-- Her stok hareketi; kullanıcı, zaman damgası, ürün, miktar, kaynak/hedef konum bilgisiyle kalıcı olarak kayıt altına alınır ve geriye dönük değiştirilemez/silinemez (yalnızca ters hareketle düzeltilir) (İK2).
+- Her stok hareketi; kullanıcı, zaman damgası, ürün, miktar, kaynak/hedef konum bilgisiyle kalıcı olarak kayıt altına alınır ve kayıt silinemez; ürün, miktar ve konum bilgisi geriye dönük değiştirilemez (yanlış kayıt ters hareketle düzeltilir). Yalnızca bekleyen bir transferin durumu teslim alma veya iptal ile güncellenir (İK2).
 - Depo Personeli yalnızca yetkili olduğu depo(lar) üzerinde işlem yapabilir; Depo Sorumlusu tüm depoları görebilir ve düzeltme/onay işlemlerini yapabilir (İK3).
 - Her ürün tek ve sabit bir ölçü birimine sahiptir (İK4).
 - Sayım farkları doğrudan stok miktarını değiştirmez; Depo Sorumlusu onayı gerektirir (İK5).

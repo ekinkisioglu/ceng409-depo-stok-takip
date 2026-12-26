@@ -2,7 +2,11 @@
 
 > Notasyon: Hafta 5'te ("Senaryolarla Sistem Düşüncesi") işlenen yapı kullanılmıştır — önce **Normal Akış** (her şey yolunda giderse izlenen tek, sade sıra), ardından her adımın **Dallanma Noktaları** (adım numarası + harf: **A** = Alternatif, **E** = İstisna). Kötü durum kodları (`01-gereksinim-analizi.md`'deki S1–S12) her dallanma noktasında belirtilmiştir.
 
-## 2.1 Normal Akış
+## 2.1 Kulvarlı İş Akışı
+
+![Kulvarlı iş akış diyagramı](diyagramlar/is-akisi.png)
+
+Normal akışın sade hâli:
 
 ```mermaid
 flowchart LR
