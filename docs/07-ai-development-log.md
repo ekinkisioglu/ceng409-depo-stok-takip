@@ -110,7 +110,7 @@
 
 - **Araç / amaç:** Claude — kullanıcı, depo bazlı yetki kısıtının her iki depo için de gerçekçi ve simetrik gösterilmesini istedi; her depoda gerçekte farklı sahada çalışan farklı kişiler olacağı gerekçesiyle.
 - **İstem özeti:** DEPO-B'ye atanmış ikinci bir Depo Personeli test hesabı oluşturulması istendi; önce bunun gerekli olup olmadığı (teknik olarak kısıt kodu zaten simetrik) tartışıldı, kullanıcı demo/rapor netliği için yine de eklemeye karar verdi.
-- **AI çıktısı:** Yeni test hesabı (Burak Çelik, depo.b.personel.ceng409@mailinator.com) oluşturuldu, profil kaydı ve DEPO-B ataması yapıldı. Ayrıca kullanıcı isteğiyle mevcut iki hesabın görünen adları da sentetik ama gerçekçi isimlere güncellendi (Kerem Aksoy, Elif Karahan).
+- **AI çıktısı:** Yeni test hesabı (Burak Çelik) oluşturuldu, profil kaydı ve DEPO-B ataması yapıldı. Ayrıca kullanıcı isteğiyle mevcut iki hesabın görünen adları da sentetik ama gerçekçi isimlere güncellendi (Kerem Aksoy, Elif Karahan).
 - **Ekip kararı:** Kabul edildi.
 - **Doğrulama:** Burak Çelik ile DEPO-A'da işlem denemesi "Bu depo için yetkiniz yok: DEPO-A" ile reddedildi; DEPO-B'de aynı işlem başarılı oldu (yeni miktar 19). Böylece kısıtın her iki yönde de (DEPO-A personeli DEPO-B'ye giremiyor, DEPO-B personeli DEPO-A'ya giremiyor) çalıştığı kanıtlandı (bkz. T22/T23).
 

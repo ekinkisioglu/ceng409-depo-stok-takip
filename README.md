@@ -4,9 +4,10 @@ Pamukkale Üniversitesi Endüstri Mühendisliği, CENG 409 Sistem Analizi ve Tas
 
 - **Canlı uygulama:** https://ceng409-depo-stok-takip.vercel.app
 - **Test hesapları (tamamen sentetik):**
-  - Depo Personeli — Kerem Aksoy (sadece DEPO-A yetkili): `depo.test.ceng409@mailinator.com` / `w63mehh1EIScU2!1`
-  - Depo Personeli — Burak Çelik (sadece DEPO-B yetkili): `depo.b.personel.ceng409@mailinator.com` / `D9OUOudAp3HMJd!3`
-  - Depo Sorumlusu — Elif Karahan (tüm depolar + Yönetim Paneli): `depo.sorumlu.ceng409@mailinator.com` / `DexuuMLNZHS87n!2`
+  - Depo Personeli — Kerem Aksoy (sadece DEPO-A yetkili)
+  - Depo Personeli — Burak Çelik (sadece DEPO-B yetkili)
+  - Depo Sorumlusu — Elif Karahan (tüm depolar + Yönetim Paneli)
+  - Giriş bilgileri herkese açık depoda tutulmaz; öğretim elemanına proje raporunda verilir.
 - **Kullanılan teknolojiler:** Next.js (App Router, TypeScript, Tailwind CSS) · Supabase (veritabanı + auth) · Vercel (canlı yayın) · `qrcode` + `@zxing/browser` (barkod/QR üretme ve kamerayla okutma)
 - **Senaryo:** Tekstil üretim işletmesinin hammadde deposu — iki lokasyon (Denizli Merkez / İstanbul Şube), 21 ürün (elyaf, iplik, ham kumaş, boya/kimyasal, yardımcı malzeme)
 
