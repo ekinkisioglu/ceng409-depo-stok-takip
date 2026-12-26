@@ -56,7 +56,7 @@
 | 3 | İşlem | ✅ Stok girişi ve çıkışı uçtan uca çalışıyor (atomik, S2+S5 kontrollü) |
 | 4 | Rol | ✅ İki kullanıcı rolünün erişim farkı (depo bazlı + Yönetim Paneli) uygulandı |
 | 5 | İstisna | ✅ 7 kötü/alternatif durum güvenli biçimde ele alındı (S1,S2,S5,S7,S8,S9,S11) |
-| 6 | Doğrulama | ✅ 60 test senaryosu (eşzamanlılık dahil) çalıştırıldı; gerçek cihaz testi ekip tarafından yapılacak |
+| 6 | Doğrulama | ✅ 61 test senaryosu (eşzamanlılık dahil) çalıştırıldı; gerçek cihaz testi ekip tarafından yapılacak |
 
 **Önemli:** Her adım bir öncekini çalışır halde bırakmalı — "önce hepsini kodla sonra test et" YAKLAŞIMI KULLANILMAYACAK.
 
@@ -66,7 +66,7 @@
 
 - [x] Frontend'de **sadece** istemci için tasarlanmış, yayınlanabilir (public/anon) anahtar kullanılacak — *canlı istemci kodunda yalnızca yayınlanabilir anahtar var (26.12.2026)*
 - [x] Tam yetkili gizli anahtarlar yalnızca güvenli sunucu tarafında — *projede servis rolü anahtarı kullanılmıyor*
-- [ ] Supabase'de **Row Level Security (RLS)** + rol bazlı en az yetki politikaları yapılandırılacak
+- [x] Supabase'de **Row Level Security (RLS)** + rol bazlı en az yetki politikaları yapılandırılacak — *9 tabloda RLS açık; kayıtta rol kısıtı canlıda doğrulandı (T61, 26.12.2026)*
 - [x] API anahtarı/şifre/bağlantı dizesi **GitHub'a commit edilmeyecek** — ortam değişkeni / secret yönetimi kullanılacak (`.env` dosyası `.gitignore`'da olacak!) — *`.env.local` `.gitignore`'da ve hiç commit edilmedi (26.12.2026)*
 - [ ] AI'ya gerçek kullanıcı şifresi, kişisel veri veya üretim ortamının tam yetkili anahtarı **verilmeyecek**
 - [x] Geliştirmede sentetik veri + ayrı test hesabı kullanılacak — *21 ürünlük sentetik katalog, 3 test hesabı*
@@ -81,7 +81,7 @@
 - [x] Stok giriş/çıkış/transfer kalıcı veritabanına yazılıyor — *bkz. T5, T6, T17*
 - [x] Uygulama kapat-aç sonrası veri korunuyor — *raporda Test 5*
 - [x] En az 4 kötü/alternatif durum canlı uygulamada gösterilebiliyor (S1,S2,S5,S7,S8,S9,S11)
-- [x] En az 8 test senaryosunun beklenen/gerçekleşen sonucu raporda var — 8 test raporda, 60 senaryonun tamamı `docs/08-test-senaryolari.md`
+- [x] En az 8 test senaryosunun beklenen/gerçekleşen sonucu raporda var — 8 test raporda, 61 senaryonun tamamı `docs/08-test-senaryolari.md`
 - [x] GitHub deposunda veya istemci kodunda gizli/secret/tam yetkili anahtar YOK — *git geçmişi ve canlı istemci kodu tarandı (26.12.2026)*
 - [x] AI Development Log en az 5 önemli etkileşimi ve ekip doğrulamasını içeriyor — *39 kayıt*
 - [ ] Ekipteki herhangi bir üye veri modelini, iş kurallarını ve teknoloji akışını açıklayabiliyor
