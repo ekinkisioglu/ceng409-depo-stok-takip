@@ -33,13 +33,18 @@ export default async function GorevlerPage() {
   const gorevler = (data ?? []) as unknown as Gorev[];
 
   return (
-    <AppShell title="Görevlerim" backHref="/ana-sayfa" rol={rol} adSoyad={adSoyad}>
+    <AppShell
+      title={rol === "depo_sorumlusu" ? "Verilen Görevler" : "Görevlerim"}
+      backHref="/ana-sayfa"
+      rol={rol}
+      adSoyad={adSoyad}
+    >
       {rol === "depo_sorumlusu" ? (
         <Link
           href="/gorev-ata"
           className="rounded-md border border-slate-300 bg-slate-100 px-4 py-3 text-center text-sm font-medium text-slate-900"
         >
-          + Yeni Görev Ata
+          Görev Atama Yap
         </Link>
       ) : null}
 

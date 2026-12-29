@@ -40,7 +40,7 @@ const ORTAK_MODULLER: Modul[] = [
 
 const SORUMLU_MODULLERI: Modul[] = [
   { href: "/yonetim", ikon: "🛠️", baslik: "Yönetim Paneli", aciklama: "Kritik stok, onaylar" },
-  { href: "/gorev-ata", ikon: "📝", baslik: "Görev Ata", aciklama: "Personele görev ata" },
+  { href: "/gorev-ata", ikon: "📝", baslik: "Görev Atama", aciklama: "Personele görev ver" },
   { href: "/urun-ekle", ikon: "➕", baslik: "Ürün Ekle", aciklama: "Kataloğa yeni ürün" },
 ];
 
@@ -86,15 +86,19 @@ export default async function AnaSayfaPage() {
   const supabase = await createClient();
   const { id: kullaniciId, rol, adSoyad } = await mevcutKullaniciGetir();
 
+  // Personel kendi bekleyen görevlerini, sorumlu personele verdiği tüm bekleyen görevleri görür.
+  const bekleyenGorevler = supabase
+    .from("tasks")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "bekliyor");
+
   // Dördü de birbirinden bağımsız olduğundan paralel çekilir.
   const [{ count: bekleyenGorevSayisi }, { count: urunSayisi }, { data: sonHareketlerHam }] =
     await Promise.all([
       kullaniciId
-        ? supabase
-            .from("tasks")
-            .select("id", { count: "exact", head: true })
-            .eq("assigned_to", kullaniciId)
-            .eq("status", "bekliyor")
+        ? rol === "depo_sorumlusu"
+          ? bekleyenGorevler
+          : bekleyenGorevler.eq("assigned_to", kullaniciId)
         : Promise.resolve({ count: 0 }),
       supabase.from("products").select("id", { count: "exact", head: true }),
       supabase
@@ -151,7 +155,17 @@ export default async function AnaSayfaPage() {
     bekleyenTransferSayisi = transferSonuc.count ?? 0;
   }
 
-  const moduller = rol === "depo_sorumlusu" ? [...ORTAK_MODULLER, ...SORUMLU_MODULLERI] : ORTAK_MODULLER;
+  const moduller =
+    rol === "depo_sorumlusu"
+      ? [
+          ...ORTAK_MODULLER.map((m) =>
+            m.href === "/gorevler"
+              ? { ...m, baslik: "Verilen Görevler", aciklama: "Personelin görev durumu" }
+              : m,
+          ),
+          ...SORUMLU_MODULLERI,
+        ]
+      : ORTAK_MODULLER;
 
   return (
     <AppShell title="Ana Ekran" rol={rol} adSoyad={adSoyad}>
@@ -178,7 +192,7 @@ export default async function AnaSayfaPage() {
           renk="border-t-indigo-500"
         />
         <StatKart
-          etiket="Bekleyen Görevim"
+          etiket={rol === "depo_sorumlusu" ? "Bekleyen Görev" : "Bekleyen Görevim"}
           deger={bekleyenGorevSayisi ?? 0}
           href="/gorevler"
           ikon="✅"

@@ -11,7 +11,7 @@ export default async function GorevAtaPage() {
   ]);
 
   return (
-    <AppShell title="Görev Ata" backHref="/gorevler" rol={rol} adSoyad={adSoyad}>
+    <AppShell title="Görev Atama" backHref="/gorevler" rol={rol} adSoyad={adSoyad}>
       <GorevAtaFormu
         personel={personel}
         urunler={urunler}

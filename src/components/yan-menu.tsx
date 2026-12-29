@@ -19,7 +19,7 @@ const ORTAK_OGELER = [
 
 const SORUMLU_OGELER = [
   { href: "/yonetim", label: "Yönetim Paneli" },
-  { href: "/gorev-ata", label: "+ Yeni Görev Ata" },
+  { href: "/gorev-ata", label: "Görev Atama" },
   { href: "/urun-ekle", label: "+ Yeni Ürün Ekle" },
 ];
 
@@ -31,7 +31,16 @@ const ROL_ETIKETI: Record<string, string> = {
 export function YanMenu({ rol, adSoyad }: { rol: string; adSoyad: string }) {
   const pathname = usePathname();
   const { acik, kapat } = useMenuBaglami();
-  const ogeler = rol === "depo_sorumlusu" ? [...ORTAK_OGELER, ...SORUMLU_OGELER] : ORTAK_OGELER;
+  // Sorumlu bu sayfada personele verdiği görevleri izler; adı personelinkinden farklıdır.
+  const ogeler =
+    rol === "depo_sorumlusu"
+      ? [
+          ...ORTAK_OGELER.map((o) =>
+            o.href === "/gorevler" ? { ...o, label: "Verilen Görevler" } : o,
+          ),
+          ...SORUMLU_OGELER,
+        ]
+      : ORTAK_OGELER;
 
   return (
     <>
