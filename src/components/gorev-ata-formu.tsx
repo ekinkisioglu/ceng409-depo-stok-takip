@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Konum } from "@/lib/referans-veri";
 
 type Props = {
-  personel: { email: string; full_name: string }[];
+  personel: { email: string; full_name: string; depolar: string[] }[];
   urunler: { code: string; name: string }[];
   depolar: { code: string; name: string }[];
   konumlar: Konum[];
@@ -24,10 +24,6 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
   const [basari, setBasari] = useState<string | null>(null);
   const [yukleniyor, setYukleniyor] = useState(false);
 
-  const personelSecenekleri = useMemo(
-    () => personel.map((p) => ({ value: p.email, label: `${p.full_name} — ${p.email}` })),
-    [personel],
-  );
   const urunSecenekleri = useMemo(
     () => urunler.map((u) => ({ value: u.code, label: `${u.code} — ${u.name}` })),
     [urunler],
@@ -92,13 +88,19 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Atanacak personel
-        <ComboBox
-          value={personelEmail}
-          onChange={setPersonelEmail}
-          secenekler={personelSecenekleri}
-          placeholder="Personel seç veya e-posta yaz"
+        <select
           required
-        />
+          value={personelEmail}
+          onChange={(e) => setPersonelEmail(e.target.value)}
+          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+        >
+          <option value="">Personel seçin</option>
+          {personel.map((p) => (
+            <option key={p.email} value={p.email}>
+              {[p.full_name, ...p.depolar].join(" — ")}
+            </option>
+          ))}
+        </select>
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         İlgili ürün (opsiyonel)

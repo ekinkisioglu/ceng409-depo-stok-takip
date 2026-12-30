@@ -100,9 +100,20 @@ export async function personelListesiGetir() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("users")
-    .select("email, full_name")
+    .select("email, full_name, warehouse_assignments(warehouses(code, name))")
     .eq("role", "depo_personeli")
     .order("full_name");
 
-  return data ?? [];
+  return (data ?? []).map((k) => {
+    const atamalar = (k.warehouse_assignments ?? []) as unknown as {
+      warehouses: { code: string; name: string } | null;
+    }[];
+    return {
+      email: k.email as string,
+      full_name: k.full_name as string,
+      depolar: atamalar.flatMap((a) =>
+        a.warehouses ? [`${a.warehouses.code}, ${a.warehouses.name}`] : [],
+      ),
+    };
+  });
 }
