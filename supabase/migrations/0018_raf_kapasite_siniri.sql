@@ -36,8 +36,8 @@ begin
   end if;
 
   if v_dolu + new.quantity > v_kapasite then
-    raise exception 'Raf kapasitesi yetersiz: % kapasitesi %, dolu %, boş yer %, girilen %',
-      v_kod, trim_scale(v_kapasite), trim_scale(v_dolu),
+    raise exception 'Raf kapasitesi yetersiz: % kapasitesi %, boş yer %, girilen %',
+      v_kod, trim_scale(v_kapasite),
       trim_scale(greatest(v_kapasite - v_dolu, 0)), trim_scale(new.quantity);
   end if;
 

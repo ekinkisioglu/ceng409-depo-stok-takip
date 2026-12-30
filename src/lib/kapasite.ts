@@ -8,5 +8,5 @@ export function kapasiteHatasi(raf: Konum, stoklar: StokSatiri[], miktar: number
     .reduce((toplam, s) => toplam + s.miktar, 0);
   if (dolu + miktar <= raf.kapasite) return null;
   const bosYer = Math.max(raf.kapasite - dolu, 0);
-  return `Raf kapasitesi yetersiz: ${raf.code} kapasitesi ${raf.kapasite}, dolu ${dolu}, boş yer ${bosYer}, girilen ${miktar}`;
+  return `Raf kapasitesi yetersiz: ${raf.code} kapasitesi ${raf.kapasite}, boş yer ${bosYer}, girilen ${miktar}`;
 }
