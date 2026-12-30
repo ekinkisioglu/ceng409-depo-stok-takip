@@ -6,6 +6,7 @@ export type Konum = {
   name: string;
   depo_kodu: string;
   category: string;
+  kapasite: number;
 };
 export type Urun = { code: string; name: string; category: string; unit: string };
 export type StokSatiri = {
@@ -24,7 +25,7 @@ export async function referansVerileriGetir() {
       supabase.from("warehouses").select("code, name").order("code"),
       supabase
         .from("locations")
-        .select("code, name, category, warehouses(code)")
+        .select("code, name, category, capacity, warehouses(code)")
         .order("code"),
       supabase
         .from("stock_levels")
@@ -35,6 +36,7 @@ export async function referansVerileriGetir() {
     code: k.code,
     name: k.name,
     category: k.category,
+    kapasite: Number(k.capacity),
     depo_kodu:
       (k.warehouses as unknown as { code: string } | null)?.code ?? "",
   }));

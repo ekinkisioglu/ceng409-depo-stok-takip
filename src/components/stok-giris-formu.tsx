@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ComboBox } from "@/components/combo-box";
 import { BarkodButonu } from "@/components/barkod-butonu";
+import { kapasiteHatasi } from "@/lib/kapasite";
 import { createClient } from "@/lib/supabase/client";
 import type { Konum, StokSatiri } from "@/lib/referans-veri";
 
@@ -31,6 +33,7 @@ export function StokGirisFormu({
   stoklar,
   kendiDepoKodlari,
 }: Props) {
+  const router = useRouter();
   // Depo Personeli yalnızca kendi atandığı depoda işlem yapabilir; tek
   // depoya atanmışsa seçim yapmasına gerek yok, otomatik doldurulur.
   const depoSinirli = kendiDepoKodlari.length > 0;
@@ -112,6 +115,12 @@ export function StokGirisFormu({
       );
       return;
     }
+    const kapasiteUyarisi = kapasiteHatasi(seciliRaf, stoklar, Number(form.miktar));
+    if (kapasiteUyarisi) {
+      setHata(kapasiteUyarisi);
+      router.refresh(); // Stok bu arada değişmiş olabilir; sonraki deneme güncel veriyle yapılsın.
+      return;
+    }
     setOnayEkraninda(true);
   }
 
@@ -144,6 +153,7 @@ export function StokGirisFormu({
     setForm(bosForm);
     setOnayEkraninda(false);
     setIdemKey(crypto.randomUUID());
+    router.refresh();
   }
 
   function handleVazgec() {

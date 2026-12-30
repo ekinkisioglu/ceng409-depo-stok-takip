@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ComboBox } from "@/components/combo-box";
 import { BarkodButonu } from "@/components/barkod-butonu";
+import { kapasiteHatasi } from "@/lib/kapasite";
 import { createClient } from "@/lib/supabase/client";
 import type { Konum, StokSatiri } from "@/lib/referans-veri";
 
@@ -168,6 +169,13 @@ export function TransferForm({
 
     if (form.kaynak_depo === form.hedef_depo && seciliKaynakRaf.code === seciliHedefRaf.code) {
       setHata("Kaynak ve hedef raf aynı olamaz — lütfen farklı bir raf seçin.");
+      return;
+    }
+
+    const kapasiteUyarisi = kapasiteHatasi(seciliHedefRaf, stoklar, Number(form.miktar));
+    if (kapasiteUyarisi) {
+      setHata(kapasiteUyarisi);
+      router.refresh(); // Stok bu arada değişmiş olabilir; sonraki deneme güncel veriyle yapılsın.
       return;
     }
 
