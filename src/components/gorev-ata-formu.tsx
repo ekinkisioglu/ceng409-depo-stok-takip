@@ -4,18 +4,31 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ComboBox } from "@/components/combo-box";
 import { createClient } from "@/lib/supabase/client";
-import type { Konum } from "@/lib/referans-veri";
+
+type Depo = { code: string; name: string };
 
 type Props = {
-  personel: { email: string; full_name: string; depolar: string[] }[];
-  urunler: { code: string; name: string }[];
-  depolar: { code: string; name: string }[];
-  konumlar: Konum[];
+  personel: { email: string; full_name: string; depolar: Depo[] }[];
+  urunler: { code: string; name: string; unit: string }[];
+  depolar: Depo[];
 };
+
+const ISLEMLER = {
+  giris: "Stok girişi",
+  cikis: "Stok çıkışı",
+  transfer: "Transfer",
+  sayim: "Sayım",
+  diger: "Diğer",
+} as const;
+type Islem = keyof typeof ISLEMLER;
+
+const ALAN_SINIFI = "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm";
 
 export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
   const router = useRouter();
-  const [baslik, setBaslik] = useState("");
+  const [islem, setIslem] = useState<Islem | "">("");
+  const [digerBaslik, setDigerBaslik] = useState("");
+  const [miktar, setMiktar] = useState("");
   const [aciklama, setAciklama] = useState("");
   const [personelEmail, setPersonelEmail] = useState("");
   const [urunKodu, setUrunKodu] = useState("");
@@ -28,23 +41,53 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
     () => urunler.map((u) => ({ value: u.code, label: `${u.code} — ${u.name}` })),
     [urunler],
   );
-  const depoSecenekleri = useMemo(
-    () => depolar.map((d) => ({ value: d.code, label: `${d.code} — ${d.name}` })),
-    [depolar],
-  );
+
+  const miktarGerekli = islem === "giris" || islem === "cikis" || islem === "transfer";
+  const urunGerekli = miktarGerekli || islem === "sayim";
+  const urun = urunler.find((u) => u.code === urunKodu.trim());
+
+  // Personel yalnızca kendi deposunda işlem yapabildiği için liste onun
+  // depolarıyla sınırlanır; transferde seçilen depo hedef depodur.
+  function uygunDepolar(yeniIslem: Islem | "", email: string): Depo[] {
+    if (yeniIslem === "transfer") return depolar;
+    const kendi = personel.find((p) => p.email === email)?.depolar ?? [];
+    return kendi.length > 0 ? kendi : depolar;
+  }
+  const depoSecenekleri = uygunDepolar(islem, personelEmail);
+
+  function depoyuAyarla(yeniIslem: Islem | "", email: string) {
+    const uygun = uygunDepolar(yeniIslem, email);
+    setDepoKodu(uygun.length === 1 ? uygun[0].code : "");
+  }
+
+  const baslik =
+    islem === "" || islem === "diger" || !urun
+      ? digerBaslik.trim()
+      : [
+          `${ISLEMLER[islem]}:`,
+          miktarGerekli ? `${miktar} ${urun.unit}` : "",
+          `${urun.code} ${urun.name}`,
+          islem === "transfer" && depoKodu ? `→ ${depoKodu}` : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setHata(null);
     setBasari(null);
+    if ((urunGerekli || urunKodu) && !urun) {
+      setHata("Lütfen listeden bir ürün seçin.");
+      return;
+    }
     setYukleniyor(true);
 
     const supabase = createClient();
     const { error } = await supabase.rpc("olustur_gorev", {
-      p_title: baslik.trim(),
+      p_title: baslik,
       p_description: aciklama || null,
       p_assigned_to_email: personelEmail.trim(),
-      p_product_code: urunKodu || null,
+      p_product_code: urun?.code ?? null,
       p_warehouse_code: depoKodu || null,
     });
 
@@ -56,7 +99,9 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
     }
 
     setBasari("Görev atandı.");
-    setBaslik("");
+    setIslem("");
+    setDigerBaslik("");
+    setMiktar("");
     setAciklama("");
     setPersonelEmail("");
     setUrunKodu("");
@@ -67,57 +112,105 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
-        Görev başlığı
-        <input
-          type="text"
+        Yapılacak işlem
+        <select
           required
-          placeholder="Örn: HM-007'den 50 kg DEPO-B'ye transfer et"
-          value={baslik}
-          onChange={(e) => setBaslik(e.target.value)}
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
-        />
+          value={islem}
+          onChange={(e) => {
+            const yeni = e.target.value as Islem | "";
+            setIslem(yeni);
+            depoyuAyarla(yeni, personelEmail);
+          }}
+          className={ALAN_SINIFI}
+        >
+          <option value="">İşlem seçin</option>
+          {Object.entries(ISLEMLER).map(([kod, ad]) => (
+            <option key={kod} value={kod}>
+              {ad}
+            </option>
+          ))}
+        </select>
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
-        Açıklama (opsiyonel)
-        <input
-          type="text"
-          value={aciklama}
-          onChange={(e) => setAciklama(e.target.value)}
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
-        />
-      </label>
+      {islem === "diger" ? (
+        <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+          Görev başlığı
+          <input
+            type="text"
+            required
+            placeholder="Örn: RAF-1A'yı düzenle"
+            value={digerBaslik}
+            onChange={(e) => setDigerBaslik(e.target.value)}
+            className={ALAN_SINIFI}
+          />
+        </label>
+      ) : null}
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Atanacak personel
         <select
           required
           value={personelEmail}
-          onChange={(e) => setPersonelEmail(e.target.value)}
-          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+          onChange={(e) => {
+            setPersonelEmail(e.target.value);
+            depoyuAyarla(islem, e.target.value);
+          }}
+          className={ALAN_SINIFI}
         >
           <option value="">Personel seçin</option>
           {personel.map((p) => (
             <option key={p.email} value={p.email}>
-              {[p.full_name, ...p.depolar].join(" — ")}
+              {[p.full_name, ...p.depolar.map((d) => `${d.code}, ${d.name}`)].join(" — ")}
             </option>
           ))}
         </select>
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
-        İlgili ürün (opsiyonel)
+        {urunGerekli ? "Ürün" : "Ürün (opsiyonel)"}
         <ComboBox
           value={urunKodu}
           onChange={setUrunKodu}
           secenekler={urunSecenekleri}
-          placeholder="P-1001"
+          placeholder="HM-001"
+          required={urunGerekli}
         />
       </label>
+      {miktarGerekli ? (
+        <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+          {urun ? `Miktar (${urun.unit})` : "Miktar"}
+          <input
+            type="number"
+            min={0.01}
+            step="any"
+            required
+            value={miktar}
+            onChange={(e) => setMiktar(e.target.value)}
+            className={ALAN_SINIFI}
+          />
+        </label>
+      ) : null}
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
-        İlgili depo (opsiyonel)
-        <ComboBox
+        {islem === "transfer" ? "Hedef depo" : urunGerekli ? "Depo" : "Depo (opsiyonel)"}
+        <select
+          required={urunGerekli}
           value={depoKodu}
-          onChange={setDepoKodu}
-          secenekler={depoSecenekleri}
-          placeholder="DEPO-A"
+          onChange={(e) => setDepoKodu(e.target.value)}
+          className={ALAN_SINIFI}
+        >
+          <option value="">Depo seçin</option>
+          {depoSecenekleri.map((d) => (
+            <option key={d.code} value={d.code}>
+              {`${d.code} — ${d.name}`}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+        Açıklama (opsiyonel)
+        <input
+          type="text"
+          placeholder="Örn: RAF-1A'ya koy, bugün bitsin"
+          value={aciklama}
+          onChange={(e) => setAciklama(e.target.value)}
+          className={ALAN_SINIFI}
         />
       </label>
 

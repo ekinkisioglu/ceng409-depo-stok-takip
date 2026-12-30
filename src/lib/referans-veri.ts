@@ -111,9 +111,7 @@ export async function personelListesiGetir() {
     return {
       email: k.email as string,
       full_name: k.full_name as string,
-      depolar: atamalar.flatMap((a) =>
-        a.warehouses ? [`${a.warehouses.code}, ${a.warehouses.name}`] : [],
-      ),
+      depolar: atamalar.flatMap((a) => (a.warehouses ? [a.warehouses] : [])),
     };
   });
 }
