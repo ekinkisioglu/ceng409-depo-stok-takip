@@ -4,7 +4,7 @@ import { mevcutKullaniciGetir } from "@/lib/auth-helpers";
 import { personelListesiGetir, referansVerileriGetir } from "@/lib/referans-veri";
 
 export default async function GorevAtaPage() {
-  const [{ rol, adSoyad }, { urunler, depolar }, personel] = await Promise.all([
+  const [{ rol, adSoyad }, { urunler, depolar, konumlar, stoklar }, personel] = await Promise.all([
     mevcutKullaniciGetir(),
     referansVerileriGetir(),
     personelListesiGetir(),
@@ -16,6 +16,8 @@ export default async function GorevAtaPage() {
         personel={personel}
         urunler={urunler}
         depolar={depolar}
+        konumlar={konumlar}
+        stoklar={stoklar}
       />
     </AppShell>
   );

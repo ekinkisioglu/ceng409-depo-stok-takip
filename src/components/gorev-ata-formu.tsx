@@ -3,14 +3,18 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ComboBox } from "@/components/combo-box";
+import { rafBosYer } from "@/lib/kapasite";
+import type { Konum, StokSatiri } from "@/lib/referans-veri";
 import { createClient } from "@/lib/supabase/client";
 
 type Depo = { code: string; name: string };
 
 type Props = {
   personel: { email: string; full_name: string; depolar: Depo[] }[];
-  urunler: { code: string; name: string; unit: string }[];
+  urunler: { code: string; name: string; category: string; unit: string }[];
   depolar: Depo[];
+  konumlar: Konum[];
+  stoklar: StokSatiri[];
 };
 
 const ISLEMLER = {
@@ -24,7 +28,7 @@ type Islem = keyof typeof ISLEMLER;
 
 const ALAN_SINIFI = "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm";
 
-export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
+export function GorevAtaFormu({ personel, urunler, depolar, konumlar, stoklar }: Props) {
   const router = useRouter();
   const [islem, setIslem] = useState<Islem | "">("");
   const [digerBaslik, setDigerBaslik] = useState("");
@@ -33,6 +37,7 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
   const [personelEmail, setPersonelEmail] = useState("");
   const [urunKodu, setUrunKodu] = useState("");
   const [depoKodu, setDepoKodu] = useState("");
+  const [rafKodu, setRafKodu] = useState("");
   const [hata, setHata] = useState<string | null>(null);
   const [basari, setBasari] = useState<string | null>(null);
   const [yukleniyor, setYukleniyor] = useState(false);
@@ -60,6 +65,23 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
     setDepoKodu(uygun.length === 1 ? uygun[0].code : "");
   }
 
+  // Yalnızca ürünün reyonuna ait raflar (A/B Blok) seçilebilir.
+  const uygunRaflar = urun
+    ? konumlar.filter((k) => k.depo_kodu === depoKodu && k.category === urun.category)
+    : [];
+  const seciliRaf = uygunRaflar.find((k) => k.code === rafKodu);
+
+  function rafEtiketi(raf: Konum) {
+    if (islem === "giris" || islem === "transfer") {
+      return `${raf.code} (boş yer: ${rafBosYer(raf, stoklar)})`;
+    }
+    const stok = stoklar.find(
+      (s) =>
+        s.urun_kodu === urun?.code && s.depo_kodu === raf.depo_kodu && s.raf_kodu === raf.code,
+    );
+    return `${raf.code} (stokta: ${stok?.miktar ?? 0} ${urun?.unit ?? ""})`;
+  }
+
   const baslik =
     islem === "" || islem === "diger" || !urun
       ? digerBaslik.trim()
@@ -67,7 +89,7 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
           `${ISLEMLER[islem]}:`,
           miktarGerekli ? `${miktar} ${urun.unit}` : "",
           `${urun.code} ${urun.name}`,
-          islem === "transfer" && depoKodu ? `→ ${depoKodu}` : "",
+          `${islem === "transfer" ? "→" : "—"} ${depoKodu}/${seciliRaf?.code ?? ""}`,
         ]
           .filter(Boolean)
           .join(" ");
@@ -78,6 +100,11 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
     setBasari(null);
     if ((urunGerekli || urunKodu) && !urun) {
       setHata("Lütfen listeden bir ürün seçin.");
+      return;
+    }
+    // Devre dışı seçim kutusunu tarayıcı zorunlu saymaz; raf burada denetlenir.
+    if (urunGerekli && !seciliRaf) {
+      setHata("Lütfen bir raf seçin.");
       return;
     }
     setYukleniyor(true);
@@ -106,6 +133,7 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
     setPersonelEmail("");
     setUrunKodu("");
     setDepoKodu("");
+    setRafKodu("");
     router.refresh();
   }
 
@@ -203,11 +231,32 @@ export function GorevAtaFormu({ personel, urunler, depolar }: Props) {
           ))}
         </select>
       </label>
+      {urunGerekli ? (
+        <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+          {islem === "transfer" ? "Hedef raf" : "Raf"}
+          <select
+            required
+            value={seciliRaf?.code ?? ""}
+            onChange={(e) => setRafKodu(e.target.value)}
+            disabled={uygunRaflar.length === 0}
+            className={ALAN_SINIFI}
+          >
+            <option value="">
+              {uygunRaflar.length === 0 ? "Önce ürün ve depo seçin" : "Raf seçin"}
+            </option>
+            {uygunRaflar.map((r) => (
+              <option key={r.code} value={r.code}>
+                {rafEtiketi(r)}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
         Açıklama (opsiyonel)
         <input
           type="text"
-          placeholder="Örn: RAF-1A'ya koy, bugün bitsin"
+          placeholder="Örn: Bugün bitsin"
           value={aciklama}
           onChange={(e) => setAciklama(e.target.value)}
           className={ALAN_SINIFI}
